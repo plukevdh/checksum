@@ -1,6 +1,6 @@
 {
   "name": "checksum",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "A minimal, evidence-driven design, plan, execute, and finish workflow with diagnosis for unexplained failures. Upfront design and fresh verification carry the quality load; testing policy is spec-anchored by default and configurable per project.",
   "author": {
     "name": "plukevdh",

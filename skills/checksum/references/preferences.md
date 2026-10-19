@@ -28,6 +28,10 @@ contradict a project-level one.
 
 - `artifacts dir: <path>` — where artifact directories are created. Skills refer
   to this configured value as `<artifacts dir>`. Default: `docs/checksum`.
+- `worktrees dir: <path>` — where checksum runs `git worktree add` when the host
+  has no native worktree mechanism (see the lifecycle reference's Worktrees
+  section). Default: `.checksum/worktrees`. A path outside the repository, such as
+  `../<repo>-worktrees`, is allowed.
 - `activation: manual | suggest` — `manual`: run only when explicitly invoked.
   `suggest` (default): when a design-bearing change starts without checksum, offer it
   once and respect the answer.
@@ -109,7 +113,8 @@ contradict a project-level one.
 - `worktrees: clean | keep` — default `clean`: task finalize removes a delivered
   task's checksum-created worktree (the branch and PR carry the work); plan
   finalize removes the rest. Worktrees with uncommitted files are never
-  force-removed.
+  force-removed. Applies only to worktrees checksum created itself;
+  harness-owned checkouts (Delta, Claude Code, Codex app) are left to the harness.
 - `artifacts: clear | keep` — default `clear`: plan finalize deletes the artifact
   directory once the condensed plan record has shipped as the PR description or
   commit body. `keep` retains artifacts with Status Complete.

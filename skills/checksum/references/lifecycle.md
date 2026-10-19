@@ -24,6 +24,7 @@ status: pending          # pending | claimed | done | blocked
 claimed-by:              # link/id of the claiming session, set on claim (see below)
 depends: []              # task ids (filename stems) that must be done first
 deliver: plan            # plan | commit | pr
+worktree:                # path + branch, when the task runs in its own worktree
 ---
 ```
 
@@ -62,6 +63,45 @@ change `deliver` to `plan` when the changes already live in the integration tree
 record that choice in Result as an audit trail. Uncommitted work on an isolated
 branch/worktree cannot roll into plan delivery: preserve and report it, leave
 delivery pending, and pause.
+
+## Worktrees
+
+When a task needs its own checkout (parallel agents, stacked `pr` branches),
+follow the harness's worktree structure instead of inventing one. In order:
+
+1. **Already isolated → use it.** The harness or user already isolated this work
+   when any of these hold:
+   - the checkout is a linked worktree: `git rev-parse --git-dir` differs from
+     `--git-common-dir`, and `git rev-parse --show-superproject-working-tree`
+     prints nothing (so it is not a submodule);
+   - the host reports a managed checkout: Delta sets `DELTA_CURRENT_THREAD_ID`,
+     and its checkouts are separate clones under `.delta/worktrees/`, so the git
+     test above does not detect them;
+   - the checkout path is under a harness worktree directory
+     (`.delta/worktrees/`, `.claude/worktrees/`, a Codex app worktree).
+
+   Work the current task there; never nest another worktree inside it. Tasks
+   running in parallel still need their own checkouts, via rung 2.
+2. **Harness-native isolation → prefer it.** If the host can give a child its own
+   checkout, use that and let the host own placement, branching, sync, and
+   cleanup: Delta's isolated subagents/subthreads (merged back with the host's
+   merge tool), Claude Code's `EnterWorktree` or worktree-isolated subagents,
+   Codex app worktrees. A raw `git worktree add` beside a native mechanism makes
+   checkouts the host cannot see, replicate, or clean up.
+3. **No native mechanism → `git worktree add`** at
+   `<worktrees dir>/<change-slug>--<task-slug>/` on the task's branch. The default
+   `worktrees dir` is `.checksum/worktrees`, mirroring the harness convention of
+   `<repo>/.<tool>/worktrees/<name>/` (Delta's `.delta/worktrees/`, Claude Code's
+   `.claude/worktrees/`) next to checksum's own `.checksum/preferences.md`. Never
+   create worktrees inside another tool's directory (`.delta/`, `.claude/`, ...):
+   that tool manages its contents. Before the first add, run
+   `git check-ignore -q <worktrees dir>`; if it is not ignored, append the path to
+   `.git/info/exclude` (local, never committed) rather than editing `.gitignore`.
+
+Record the worktree path and branch in the task's `worktree` field so resume and
+finish can find it. Checksum removes only worktrees it created in rung 3
+(`git worktree remove`, never a plain delete); harness-owned checkouts are left to
+the harness.
 
 ## Durable operational follow-up
 

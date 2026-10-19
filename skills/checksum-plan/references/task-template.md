@@ -3,6 +3,7 @@ status: pending
 claimed-by: # on claim: durable session link, e.g. delta://thread/$DELTA_CURRENT_THREAD_ID
 depends: []
 deliver: plan
+worktree: # path + branch when the task runs in its own worktree
 ---
 
 # Task NN: [Outcome, stated as a result]

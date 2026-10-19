@@ -151,6 +151,10 @@ implementation.
 Finish runs at two scopes: **task finalize** ships a delivery-flagged task (stacked
 commit/PR, then its worktree is cleaned) and **plan finalize** verifies the
 integrated whole, ships the condensed plan record, and clears the working papers.
+When a task needs its own checkout, checksum uses the harness's worktrees (Delta
+isolated subagents, Claude Code `--worktree`/`EnterWorktree`, Codex app
+worktrees) and falls back to `git worktree add` under `.checksum/worktrees/`, the
+same `<repo>/.<tool>/worktrees/` layout those harnesses use.
 Anything incomplete is reported loudly — every gap with its exact resume action —
 and finalize refuses to proceed past it.
 

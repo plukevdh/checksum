@@ -109,8 +109,8 @@ For a completed `deliver: commit | pr` task handed over by execute:
      operational-risk record when applicable.
 5. **Clean up:** write the commit hash / PR URL into the task's Result, then
    remove the task's worktree if checksum created it (`worktrees: clean`, the
-   default) — the branch and PR carry the work, and later PR feedback checks the
-   branch out fresh. A worktree holding uncommitted or untracked files is never
+   default; the task's `worktree` field names it) with `git worktree remove`, never
+   a plain directory delete. A worktree holding uncommitted or untracked files is never
    force-removed: show the files and ask.
 
 Then return to execute for the next task.

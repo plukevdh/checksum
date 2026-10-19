@@ -79,7 +79,10 @@ A task is claimable when its `status` is `pending` and every task in `depends` i
    worktree cleanup.
    In stacked flows, work each `pr` task on its own branch cut from the previous
    task's branch — in its own worktree when agents run in parallel — so the PRs
-   stack cleanly.
+   stack cleanly. Get each worktree per the
+   [worktree order](../checksum/references/lifecycle.md#worktrees): existing
+   isolation, then the harness's native mechanism, then `git worktree add` under
+   `<worktrees dir>`.
 
 A task you cannot move past gets `status: blocked` with the reason written into its
 Result section — that is visible progress for other agents, not failure.
