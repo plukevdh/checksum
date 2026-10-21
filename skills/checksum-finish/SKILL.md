@@ -1,226 +1,186 @@
 ---
 name: checksum-finish
-description: Finalize checksum work at task or plan scope - loud completeness scan, fresh verification, delivery behind the user's review gate, condensed record shipped with the code, then cleanup. Use when a delivery-flagged task completes (task finalize) or every plan task is done (plan finalize).
+description: Finalize tasks/plans, publish checksum PRs, or resume cleanup. Requires completeness, fresh verification, approval, and durable records.
 ---
 
 # Checksum: Finish
 
-Finalize runs at two scopes:
+- **Task finalize:** one completed stacked `deliver: commit | pr` unit.
+- **Plan finalize:** the integrated change after every task is `done`.
 
-- **Task finalize** — one delivery unit in a stacked flow (a `deliver: commit | pr`
-  task that just completed): scoped verification, delivery, worktree cleanup.
-- **Plan finalize** — the whole change once every task is `done`: verify the
-  integrated result, deliver what remains, ship the condensed record, clean up.
+Consume relevant resolved `effective` values, sources, and prose under the
+[shared preferences contract](../checksum/references/preferences.md#resolve-once-consume-everywhere).
+Resolve there if absent. `<artifacts dir>` means the resolved location.
+Apply [artifact path safety](../checksum/references/preferences.md#artifact-path-safety)
+before classifying, excluding, staging, or deleting artifacts.
+Light: approved chat plan and existing resources only.
 
-Both open with a completeness scan that is **loud on purpose**, and neither delivers
-anything before the user's explicit local-review go. A `deliver` flag records the
-intended boundary, not authorization. Adversarial review runs at the end of execute
-— finish confirms its record; it never runs a substitute. Honor every directive in
-the `## finish` preferences section. For light work, read "the plan" as the approved
-chat plan; artifact and worktree steps apply only when a retained diagnosis or
-checksum-created worktree actually exists.
+For defects, containment, unconfirmed-cause corrections, or reproduction exceptions,
+**read [risk records](references/risk-records.md)** and apply throughout these gates.
+
+## Publication includes finalize
+
+Publication enters finish, including closeout in the same run.
+Default `on-publish` cleanup **does not wait for merge**.
+
+Stacked tasks retain shared design/plan/task files until plan completion.
+After final task delivery, return to execute for missing change-wide adversarial
+review and fixes, then plan finalize **in the same run**.
+
+Later feedback normally uses an ordinary checkout of the retained branch and
+shipped record. Isolation is optional. Changes require verification/review/approval.
+New scope follows router gates.
+
+## Cleanup policy (both scopes)
+
+Cleanup requires exact-scope approval, successful delivery, and a durable condensed
+record. Any delivery/record failure blocks cleanup.
+
+`effective["finish.cleanup"]` selects **when** cleanup is due:
+
+| Value | Trigger |
+|---|---|
+| `on-publish` (default) | Entire approved sequence and durable record succeeded. A commit is insufficient if push/PR remains planned. Clean during publication, not after merge. |
+| `on-merge` | Task PR confirmed merged. Plan: every ledger PR confirmed merged. Commit-only delivery needs an explicit manual cleanup request. |
+| `manual` | Explicit request for identified paths. This also releases an `on-merge` deferral. |
+
+Never infer merge from a closed PR, missing branch, or inaccessible service.
+There is no background watcher.
+
+When due, apply the independent resource settings:
+
+- `effective["finish.artifacts"] = keep`: retain. With `clean`, delete only this
+  completed plan's directory after its scan passed and condensed plan record shipped.
+  Never delete the root or another change. Task scope retains shared artifacts.
+  Revalidate artifact path safety immediately before deletion. Changed preferences
+  never retarget deferred records. Unexpected contents/uncertain ownership block deletion.
+- `effective["finish.worktrees"] = keep`: retain worktrees. With `clean`, remove
+  only eligible checksum-created worktrees. Preserve needed or retained artifacts
+  outside the target first. Keep branches and PRs. Run `git worktree remove` from
+  outside a Git-managed target, never a directory delete. Never force-remove
+  dirty/untracked worktrees. Never remove user-owned or harness-managed isolation.
+  Report blocking files/required host action and ask.
+
+A generic request never overrides `keep`: ask explicitly. Timing never overrides safety.
+
+Report cleaned/retained paths, reasons, blockers, and next actions. Record deferred
+mode, original canonical root/change and worktree paths, hashes/PR URLs, and next
+trigger in Result/closeout (light: tracker/handoff). `Complete` may have cleanup
+pending. Never report deferred/blocked cleanup as completed.
+
+**Cleanup-only:** use recorded delivery and current resolved preferences. Confirm
+delivery, record, and trigger. Obtain approval for exact retained paths and recheck
+safety. No rebuild, republish, new slug, or manufactured commit.
 
 ## Step 0: Completeness scan — loud by design
 
-Before anything else, enumerate what is **not** done and lead with it, prominently:
+Lead task/plan finalize with everything **not done**, prominently.
+Cleanup-only uses the policy above.
 
 ```
-⛔ INCOMPLETE — cannot finalize <task 03-parser | plan retry-budget>
-- tasks/03-parser.md: steps 4-5 unchecked; Result empty     → resume: execute, claim 03-parser
-- tasks/05-cli.md: blocked — "sandbox denies network"       → needs your decision
-- Design criterion "invalid config rejected": no evidence   → execute: extend 04-validate checks
-- Change-wide review record: missing                        → execute: review before handoff
+⛔ INCOMPLETE — cannot finalize <task | plan>
+- tasks/03-parser.md: steps unchecked → execute: resume 03-parser
+- plan.md: change-wide review missing → execute: review before handoff
 ```
 
-Every line names the artifact, the gap, and the exact resume action. Then stop and
-route back through the router (or ask, when the gap needs a user decision). Never
-proceed past a gap, never bury one mid-report, never soften "incomplete" into
-"mostly done".
+Name artifact, gap, and exact resume action. Any gap stops finalize: route back
+or ask. Never bury incompleteness or call it "mostly done".
 
-What the scan checks:
-
-- **Task scope:** every step checked; acceptance checks observed passing; Result
-  filled; task-scoped review record present and resolved; all `depends` done. For a
-  permanent defect fix, the regression condition was observed failing against
-  broken behavior and its command plus failing result are recorded, or its approved
-  `### Reproduction exception` and passing proxy check are present. For
-  containment, the suppression check was observed failing before containment and
-  passing after it.
-- **Plan scope:** every task `done` (list each pending, claimed, or blocked one);
-  every design success criterion mapped to evidence; change-wide review record
-  present and resolved; every delivery-flagged task actually delivered (commit hash
-  / PR URL in its Result). A task explicitly changed to `deliver: plan` is part of
-  plan delivery instead. An isolated task still pending granular delivery remains
-  incomplete and pauses plan finalize.
-- **Active containment at either scope:** risk, rollback, monitoring, removal
-  condition, explicit owner, and a durable follow-up outside the current plan's
-  completion set.
-- **Unconfirmed-cause correction at either scope:** residual risk, rollback,
-  falsifying/monitoring signal, explicit owner, and durable follow-up outside the
-  current plan's completion set.
-- **Blocked-reproduction exception at either scope:** exact blocker, strongest
-  proxy check, residual risk, and explicit user-acceptance reference.
-
-Missing fields block task or plan finalize. Neither scope can close active
-containment or an unconfirmed-cause correction unless user acceptance is captured
-in the diagnosis/approved plan and the intended shipped record includes a
-resolvable durable follow-up: an external issue/ticket URL or identifier, or a
-stable heading in a committed project tracking file outside the checksum artifacts
-directory. For an open diagnosis, that follow-up must contain its current evidence,
-confidence, next investigation signal, and operational-risk block. A
-blocked-reproduction exception instead requires its own explicit acceptance
-reference; it does not require a follow-up. Gate 3 presents the acceptance for
-confirmation. A missing or stale follow-up is incomplete: ask before creating or
-updating an external tracker item, or return to plan/execute to add and review an
-in-repo tracking entry, then rerun the scan. If the user chooses keep-as-is at Gate
-3, only an already populated external tracker can be the permanent risk record;
-otherwise report that no durable code record shipped and retain the artifact or
-light task-tracker state without closing the operational state.
+- **Task:** all steps checked, acceptance checks observed passing, Result filled,
+  dependencies done, and resolved task review present.
+- **Plan:** every task `done`; inspect its checked steps, passing acceptance
+  evidence, and populated Result. Every design criterion evidenced, change-wide
+  review resolved, every delivery-flagged task shipped with hash/PR URL in Result.
+  List pending/claimed/blocked tasks. Explicitly changed `deliver: plan` joins plan
+  delivery. Isolated undelivered tasks block finalize.
+- **Both:** risk-record evidence, fields, acceptance, and follow-ups complete/current.
 
 ## Task finalize
 
-For a completed `deliver: commit | pr` task handed over by execute:
+1. Task-scope Step 0.
+2. Run fresh acceptance checks and affected neighboring tests under
+   [verification rules](references/verification.md). Failures return to execute.
+3. Apply Gates 2–4 at task scope: task review, local approval, delivery preferences.
+   `deliver: commit | pr` is a boundary, **not authorization**.
+4. Put the condensed task record in the commit body or PR description: outcome,
+   interfaces, failure behavior, checks/results, review summary, and applicable
+   risk records. For `pr`, push the stacked branch and open against the previous
+   task branch (base branch first).
+5. Record hashes/PR URLs in Result. Apply task cleanup policy, then return to execute.
 
-1. **Scan** at task scope (above).
-2. **Fresh scoped verification:** run the task's acceptance checks and the
-   neighboring tests they affect, now — freshness rules in
-   [references/verification.md](references/verification.md).
-3. **Local review — hard stop:** present the task-scoped form of the Gate 3 package
-   (outcome, evidence, review resolutions, operational risk, status/diff, intended
-   delivery) and wait for explicit user approval. No commit, push, PR, or worktree
-   cleanup before the go. A no-go does not force delivery: offer to pause with the
-   task still pending delivery, revise the work, or explicitly change `deliver` to
-   `plan` so it rolls into plan finalize **only when its changes already live in the
-   integration tree**. Isolated branch/worktree changes cannot be deferred into plan
-   delivery without moving them: leave that delivery pending, preserve and report
-   the worktree path, branch, and status, and pause. Record the choice in Result;
-   changing scope, dependencies, or behavior still returns the plan to Draft for
-   approval.
-4. **Deliver:**
-   - `commit`: make the task-scoped commit — the condensed task record is the
-     commit body (outcome, interfaces produced, checks + results, review summary,
-     observed-red or suppression-check evidence for defects, and any containment,
-     unconfirmed-cause correction, or blocked-reproduction exception with every
-     field required by Step 0). Never stage artifacts.
-   - `pr`: push the stacked branch and open the PR against the previous task's
-     branch (the base branch for the first), with the condensed task record as the
-     PR description: outcome, interfaces, failure behavior, checks with evidence,
-     review summary, defect red/suppression evidence, and the same Step 0
-     operational-risk record when applicable.
-5. **Clean up:** write the commit hash / PR URL into the task's Result, then
-   remove the task's worktree if checksum created it (`worktrees: clean`, the
-   default) — the branch and PR carry the work, and later PR feedback checks the
-   branch out fresh. A worktree holding uncommitted or untracked files is never
-   force-removed: show the files and ask.
-
-Then return to execute for the next task.
+No approval: offer pause/revision. Change to `deliver: plan` only explicitly, with
+changes already in the integration tree. Otherwise preserve worktree/pending
+delivery, report path/branch/status, and pause. Record choice in Result.
+Scope/dependency/behavior changes return plan to Draft for approval.
 
 ## Plan finalize
 
 ### Gate 1: Fresh verification of the integrated result
 
-Evidence rules: [references/verification.md](references/verification.md).
-
-1. Run every command in the plan's **Full Verification** section once, **after the
-   final code change**, on the tree that contains every task — in stacked flows
-   that is the tip of the stack or the integration branch, never a mid-stack
-   branch. Read complete output and exit status. Old runs, partial runs, and
-   "passed earlier this session" prove nothing.
-2. Build the evidence matrix: each design success criterion → the implementation
-   that satisfies it → the fresh command and result that proves it.
-3. For a permanent bug fix: reproduce the original symptom and show it is gone,
-   confirm the regression test exists, and cite its recorded command and failing
-   pre-fix result. If the user explicitly accepted a blocked-reproduction exception,
-   run the approved proxy check instead and carry the blocker and residual risk into
-   the evidence matrix; do not describe it as observed-red.
-4. For containment: run the suppression check and label its passing evidence as
-   symptom suppression, not correction. Do not claim it satisfies the permanent
-   regression condition.
-
-Any required check fails → keep the plan Active, report the failure, and return to
-execute. Do not proceed to review with red checks.
+Run every **Full Verification** command after the final code change on the integrated
+tree: stack tip/integration branch, never mid-stack. Read complete output/exit status
+under [verification rules](references/verification.md).
+Matrix: every design criterion → implementation → fresh command/result.
+Apply risk-record verification. Required failures keep the plan Active: report and
+return to execute, not user review.
 
 ## Gate 2: Review completeness
 
-Adversarial review is execute's exit step (the `checksum-execute` skill's
-`references/adversarial-review.md`: cross-model first, at review strength, findings
-incorporated). Finish confirms the record:
-
-1. The change-wide review record exists (`## Review` in `plan.md`; task Result
-   sections for delivery-unit reviews) and names the reviewer rung and model.
-2. Every blocker and should-fix shows a resolution — or an evidence-backed
-   rejection to surface at Gate 3.
-3. The record is not stale: no code changed after the review it covers, other than
-   the reviewed fixes themselves.
-
-Missing, incomplete, or stale → return to execute for the review; do not run a
-substitute review here.
+Adversarial reviews belong to [execute](../checksum-execute/references/adversarial-review.md).
+Confirm task review in Result or change-wide review in plan `## Review`: reviewer
+rung/model, every blocker/should-fix resolved or rejected with evidence for Gate 3.
+Only reviewed fixes may change code afterward. Missing/incomplete/stale records
+return to execute. Never substitute finish review or task reviews for change-wide review.
 
 ## Gate 3: The user's local review — hard stop
 
-Present a review package and **wait**:
+Present this scoped package. **Wait for explicit local-review approval**:
 
-1. What changed and why, in a few sentences.
-2. The evidence matrix (criterion → proof → result).
-3. Review findings and what changed in response — each finding with its
-   resolution, or the evidence-backed reason it was rejected.
-4. Any active containment, unconfirmed-cause correction, or blocked-reproduction
-   exception, including the fields its Step 0 rule requires.
-5. `git status` and a diff summary (`git diff --stat`, plus untracked files), with
-   an offer to walk through any file. Checksum artifact files are not part of the
-   change — note that they exist and are excluded, rather than mixing them into
-   the diff.
-6. Delivery ledger: tasks already shipped (commit hashes, PR URLs) vs. what this
-   finalize will deliver.
+- Outcome/rationale, evidence matrix, findings with resolutions/evidence-backed
+  rejections, and risk records/acceptance for confirmation.
+- `git status`, `git diff --stat`, and untracked files. Note excluded artifacts
+  separately. Offer a file walkthrough.
+- Ledger: shipped hashes/PR URLs versus proposed delivery, including PR record
+  updates or an empty final-record commit.
+- Effective cleanup values/sources, exact clean/retain paths, reasons, and triggers.
+  Include cleanup scope in approval.
 
-Ask the user to review locally and say how to proceed. **No commit, push, PR,
-merge, or worktree cleanup before their explicit go.** "Silence", "they seem done",
-or "the prefs say commit" do not open this gate — preferences configure *what*
-happens after the go, not whether the gate exists.
+**No commit, push, PR, merge, or cleanup before the go.** Silence, task delivery
+flags, and preferences do not authorize actions.
 
 ## Gate 4 (post-approval): Deliver and distill
 
-**Distill the record first:** condense the design and plan into the artifact that
-ships with the code — goal, chosen approach and its decisive rationale, notable
-rejected alternatives, task outline with where each shipped (hashes/PR URLs),
-verification evidence summary, review summary, and any accepted containment with
-its owner and removal follow-up, or unconfirmed-cause correction with its residual
-risk and follow-up, or blocked-reproduction exception with its blocker, proxy
-check, and residual risk. For permanent defect fixes, include the observed-red
-command and failing result; for containment, include the suppression-check evidence.
-If diagnosis remains open, confirm Step 0 already verified that the durable
-follow-up contains its current evidence, confidence, and next investigation signal.
-This becomes the PR description
-(merged into the repo's PR template) or, for commit-only delivery, the commit
-message body — so the plan's decisions stay referable forever after the working
-papers are cleared.
+**Both scopes** consume `effective["finish.commit"]`, `effective["finish.push"]`,
+and `effective["finish.pr"]`. `ask` needs a decision. `never` needs explicit override.
+Honor instruction conditions. Flags/generic approval cannot override restrictions:
+ask for override or changed boundary. Direct Git instructions take precedence,
+never removing review gates.
 
-Direct git instructions from the user override preferences. Otherwise follow the
-`commit` / `push` / `pr` preference instructions, asking where unset:
+**Distill before delivery/deletion.** The condensed plan record contains goal,
+chosen approach/rationale, notable rejected alternatives, task outline with delivery
+hashes/URLs, integrated verification, change-wide review, and applicable risk records.
+Ship in the PR description (repository conventions/template) or commit-only body.
+Task scope uses its record above.
 
-- Review staged content before committing; never sweep in unrelated user changes,
-  and **never stage checksum artifacts** (`docs/checksum/` or the configured
-  artifacts dir) — they are committed only on the user's explicit request. Stage by
-  explicit pathspec, not `git add -A`. Use the repository's commit convention (or
-  conventional commits as fallback).
-- Commit before push; a failed commit means no push.
-- PR creation follows the repo's template and conventions; report the URL.
-- Never force-push. Discarding work happens only on an explicit typed request,
-  after confirming exactly what is deleted.
+If already published with a PR, update its description, not another commit/PR.
+If all task commits shipped without a PR, offer an **empty record-only commit**
+carrying the final plan record. Name it at Gate 3 for explicit approval under
+`finish.commit`. Earlier approvals are insufficient. **Never amend/rewrite task
+history.** If declined, retain artifacts and report no durable plan record shipped.
+Cleanup-only never needs this commit after the record shipped.
 
-## Gate 5: Close out
+- Review staged content. Stage explicit paths, not `git add -A`. Exclude unrelated
+  changes and artifacts (artifacts require explicit request). Follow repository
+  commit conventions or conventional commits as fallback.
+- Commit before push. A failed commit forbids push. Never force-push.
+- Confirm the PR/commit contains its condensed record. Report URLs/hashes.
+  Any delivery/record failure retains work/artifacts: report the exact retry step.
+- Discard work only on an explicit typed request after confirming exact deletions.
 
-Only after verification passed and the approved delivery actions succeeded (a
-delivery failure after verified work keeps the verified evidence — report the
-state honestly):
+## Gate 5: Close out and apply configured cleanup
 
-1. Set `**Status:** Complete` on the plan file (light: close out the task tracker).
-2. Remove remaining checksum-created worktrees (`worktrees: clean` default; same
-   never-force rule as task finalize).
-3. Clear the artifact directory — diagnosis, design, plan, and task files — per
-   `artifacts: clear` (the default). Two conditions guard this: the completeness
-   scan passed, and the condensed record shipped somewhere durable (PR or commit).
-   If delivery was "keep as-is" with no durable record, keep the artifacts and say
-   why; `artifacts: keep` retains them with Status Complete either way.
-4. Report: deliveries (hashes, URLs), evidence summary, what was cleaned, and any
-   problems.
+After verification and successful approved delivery, continue **in the same run**.
+Set plan `**Status:** Complete` (light: close tracker). Apply plan cleanup policy.
+Report deliveries, evidence, cleanup values, paths, triggers, and blockers.
+"Keep as-is" without a durable record retains artifacts. Explain why.
+Delivery failure preserves verified evidence: report both states honestly.

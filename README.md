@@ -33,7 +33,8 @@ with your preferences.
 - **Artifacts are working papers.** Design and plan docs are never committed unless
   you explicitly ask — they stay out of every changeset. When the change ships, the
   plan is distilled into the PR description (or commit body) as the permanent
-  record of the decisions, and the working papers are cleared.
+  record of the decisions. Working papers are cleared according to your cleanup
+  timing and retention preferences, with safeguards for unfinished work.
 - **Capability-adaptive.** Execution dispatches a fresh subagent per task when the
   current harness exposes a native dispatch tool, with the primary agent verifying
   every result. Without one it runs inline and uses `/goal`, where available, for
@@ -149,10 +150,37 @@ implementation.
 | finish | loud completeness scan + fresh verification + condensed record + cleanup | **you review locally before any commit/push/PR/worktree cleanup** |
 
 Finish runs at two scopes: **task finalize** ships a delivery-flagged task (stacked
-commit/PR, then its worktree is cleaned) and **plan finalize** verifies the
-integrated whole, ships the condensed plan record, and clears the working papers.
+commit/PR, then cleanup when eligible) and **plan finalize** verifies the
+integrated whole, ships the condensed plan record, and handles eligible cleanup.
 Anything incomplete is reported loudly — every gap with its exact resume action —
 and finalize refuses to proceed past it.
+
+**By default, publishing a PR includes cleanup, not a later post-merge chore.**
+With `finish.cleanup: on-publish`, after your local-review approval, finish
+publishes the PR with its durable condensed record and immediately cleans eligible
+local state in the same run; it does not wait for merge. Commit-only delivery
+cleans eligible state immediately after the durable commit. In stacked flows,
+each delivered task's worktree can be cleaned, but shared plan files stay until
+the whole plan is complete; plan finalize follows the last task's delivery.
+
+Choose `finish.cleanup: on-merge` to retain local state until the relevant PR's
+merge is confirmed on a later checksum invocation. There is no background watcher.
+Commit-only delivery has no merge event, so `on-merge` requires an explicit manual
+cleanup request in that case. With `finish.cleanup: manual`, cleanup always
+requires an explicit request.
+
+Timing is independent of resource policy: `finish.worktrees` and
+`finish.artifacts` each select `clean` (default) or `keep`, and `keep` still wins
+when cleanup becomes due or is explicitly requested. Cleanup only targets the
+completed change's artifacts and checksum-created worktrees. Unfinished stacked
+plans retain their shared docs; dirty worktrees are never force-removed, and
+retained artifacts must be preserved outside a worktree before it is removed.
+Branches and PRs stay available. Failed delivery never triggers cleanup.
+Verification and your local-review gate remain mandatory at every timing.
+
+Later PR feedback normally uses an ordinary checkout of the PR branch and the
+durable PR/commit record, without requiring the old plan files or another isolated
+worktree. Revisions still go through verification, review, and delivery approval.
 
 On a bug or unexpected failure, invoke `$checksum-debug` in Codex,
 `/checksum:checksum-debug` in Claude Code, or `/skill:checksum-debug` in Pi directly;
@@ -163,20 +191,37 @@ Light-weight tasks run the same phases and gates with design and plan presented 
 chat instead of files. Artifact files are never committed unless you ask.
 
 Resume any time with "resume checksum" — phase selection is driven by the artifacts
-and their status lines, not session memory.
+and their status lines, or the durable delivery/cleanup record after publication.
 
 ## Make it yours
 
-Preferences are plain markdown — any sentence you write under a phase heading is
-binding. Project file wins over the global one:
+Preferences are plain markdown instructions, not an executable configuration
+system: there is no loader or runtime automation. The agent resolves the effective
+keys and their sources once per invocation. Each phase consumes those values
+without restoring separate defaults. Any prose directive under a phase heading is
+binding.
 
 - `~/.checksum/preferences.md` — everywhere
 - `.checksum/preferences.md` — this repo
+
+Project preferences beat conflicting global preferences; nonconflicting directives
+from both files still apply. Within one file, YAML frontmatter beats a headed
+section for the same key. A direct user instruction wins over preferences.
+
+Use the canonical keys below in preferences YAML frontmatter. Matching phase
+sections also accept short forms (for example, `testing: lean` under `## execute`
+means `execute.testing: lean`). The legacy headed `artifacts dir` under
+`## general` maps to `general.artifacts-dir`. Legacy `finish.artifacts: clear` is
+accepted as a compatibility alias and normalized to `clean` by the central
+contract; new examples use only `clean`.
 
 ```markdown
 ---
 execute.testing: spec-anchored
 execute.goals: offer
+finish.cleanup: on-publish
+finish.worktrees: clean
+finish.artifacts: clean
 ---
 
 ## design
@@ -187,7 +232,50 @@ execute.goals: offer
 - push: only when already on a feature branch
 ```
 
-Recognized settings and defaults: [skills/checksum/references/preferences.md](skills/checksum/references/preferences.md).
+### Preference reference
+
+These are user preferences, not design, plan, or task metadata. The authoritative
+defaults and resolution contract live in
+[`skills/checksum/references/preferences.md`](skills/checksum/references/preferences.md).
+
+| Canonical key | Allowed values | Default | Meaning |
+|---|---|---|---|
+| `general.artifacts-dir` | dedicated artifact-directory path | `docs/checksum` | Base directory for checksum working artifacts. Root, ownership, and deletion targets must pass the contract's path safety checks. |
+| `general.activation` | `manual` / `suggest` | `suggest` | Run only on explicit invocation, or offer checksum once when a design-bearing change starts. |
+| `debug.containment` | `allow-with-approval` / `require-cause` | `allow-with-approval` | Permit temporary containment with explicit approval and safeguards, or require a confirmed cause first. |
+| `debug.uncertain-fix` | `allow-with-approval` / `require-cause` | `allow-with-approval` | Permit a permanent fix at probable/unknown causal confidence with explicit approval and safeguards, or require a confirmed cause. |
+| `debug.hypothesis-limit` | positive integer | `3` | Disproved or inconclusive hypotheses on one failure before stopping to ask for direction. |
+| `design.template` | path | built-in design template | Replace the design template. |
+| `plan.template` | path | built-in plan overview template | Replace the plan overview template. |
+| `execute.testing` | `spec-anchored` / `strict-tdd` / `lean` | `spec-anchored` | Select the testing policy; fresh verification remains required. |
+| `execute.goals` | `offer` / `auto` / `never` | `offer` | Offer, set, or avoid a `/goal` completion condition on hosts that support goals. |
+| `execute.delegation` | `auto` / `inline` / `subagent-per-task` | `auto` | Use native dispatch capability when available, or explicitly select inline or per-task subagent execution. |
+| `execute.reviewer` | `auto` / `cross-model` / `subagent` / `self` | `auto` | Select adversarial review; `auto` prefers cross-model, then a clean-context subagent, then structured self-review. |
+| `execute.reviewer-model` | string: `codex=<name>, claude=<name>` | strongest available CLI tier | Pin the review model for each configured CLI; review uses the highest reasoning effort available. |
+| `execute.review-depth` | `standard` / `deep` | `standard` | `deep` also traces design edge cases to tests and inspects test honesty line by line. |
+| `execute.fix-attempt-limit` | positive integer | `3` | Consecutive failed implementation attempts despite a confirmed cause before stopping to reassess. |
+| `finish.commit` | instruction / `never` | ask | Commit delivery instructions; the local-review gate still applies. |
+| `finish.push` | instruction / `never` | ask | Push delivery instructions; the local-review gate still applies. |
+| `finish.pr` | instruction / `never` | ask | PR delivery instructions; the local-review gate still applies. |
+| `finish.cleanup` | `on-publish` / `on-merge` / `manual` | `on-publish` | When eligible cleanup occurs: immediately after successful PR publication with a durable record (or durable commit for commit-only delivery); after PR merge confirmation on a later invocation; or on explicit request. Commit-only `on-merge` needs explicit manual cleanup. |
+| `finish.worktrees` | `clean` / `keep` | `clean` | Remove eligible checksum-created worktrees at the selected cleanup time, or retain them. Never force-remove dirty worktrees or delete branches. |
+| `finish.artifacts` | `clean` / `keep` | `clean` | Remove only the completed change's artifact directory at the selected cleanup time, or retain it. Unfinished stacked plans keep shared docs. |
+
+### Task metadata, not preferences
+
+Task YAML frontmatter tracks execution and delivery state. These fields are not
+global configuration and do not belong in the preferences files:
+
+| Task field | Allowed values | Default | Meaning |
+|---|---|---|---|
+| `status` | `pending` / `claimed` / `done` / `blocked` | `pending` | Current task execution state. |
+| `claimed-by` | session/link | empty until claim | Identifies the session that claims the task. |
+| `depends` | task ID list | `[]` | Tasks that must complete first. |
+| `deliver` | `plan` / `commit` / `pr` | `plan` | Deliver with the whole plan, or finalize this task as its own commit or PR. |
+
+Likewise, `name` and `description` in `SKILL.md` are skill packaging metadata,
+not user configuration.
+
 When you correct the workflow mid-session, the agent offers to record the
 correction as a preference — that's the intended way this framework grows.
 

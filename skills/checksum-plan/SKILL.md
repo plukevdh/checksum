@@ -5,139 +5,110 @@ description: Write or revise a checksum implementation plan from an approved des
 
 # Checksum: Plan
 
-The plan translates an approved design into tasks an implementer can execute with
-**zero conversation context** — a future session, a subagent, or the user's teammate.
-Everything they need lives in the plan or the design it links to.
+Make tasks executable with **zero conversation context**. Put all required context
+in the plan/linked design. Full weight uses files, light uses chat.
+Both follow this skill's shaping/acceptance rules.
 
-A plan **file** is a full-weight artifact. For light-weight work the same ceremony
-runs in chat — see "Chat plans" at the end — and this skill's shaping and
-acceptance-check rules apply unchanged.
+Consume relevant effective values, sources, and binding general/plan prose under
+the [shared preference contract](../checksum/references/preferences.md#resolve-once-consume-everywhere),
+including direct invocation.
+`<artifacts dir>` means `effective["general.artifacts-dir"]`.
+Require a slug and Approved design from the router. Missing/stale state returns there.
 
-Require preferences, a slug, and an Approved design from the `checksum` router.
-If the design is missing or stale, return to the router. Honor every directive in
-the `## plan` preferences section.
-
-Before writing any plan or task, read the complete design and confirm it has no
-unanswered questions or uncertain assumptions whose answer changes scope,
-behavior, risk, implementation choices, verification, or external effects.
-Status alone is not proof. Return each consequential question to the user one
-at a time, record the answer in a revised design, and obtain renewed design
-approval. Do not copy a question into the plan, turn it into an implementation
-step, or let an implementer choose.
+Read the complete design before drafting. Status alone does not prove question
+completeness. Resolve any question/uncertain assumption affecting scope, behavior,
+risk, implementation choices, verification, or external effects with the user, one
+at a time. Record answers in a revised design and obtain renewed approval.
+Never transfer these decisions to plan steps or implementers.
 
 ## Shape the work
 
-Before writing tasks, read the code paths the design touches and decide:
+Read affected code before defining:
 
-- File responsibilities: which files are created or modified, and what each owns.
-- Interfaces between tasks: exact names, signatures, and types that later tasks
-  consume from earlier ones.
-- Task boundaries: a task is the smallest unit with an independently verifiable
-  outcome. Fold setup and scaffolding into the task that needs them; split only
-  where a reviewer could reject one task while accepting its neighbor.
-- Order: prefer a sequence where the system builds up working and testable at every
-  step, not big-bang integration at the end.
+- Files to create/modify and each file's responsibility.
+- Exact interface names, signatures, and types consumed between tasks.
+- Independently verifiable task boundaries. Include setup with its consumer.
+  Split only where a reviewer could accept one task and reject its neighbor.
+- Order that keeps the system working/testable, not integration only at the end.
 
-Plan the smallest solution that satisfies the design. No unrequested abstractions,
-no future scaffolding, no drive-by refactors that the design didn't call for.
+Use the smallest design-satisfying solution. No unrequested abstractions, future
+scaffolding, or unrelated refactors.
 
 ## Acceptance checks are the heart of each task
 
-Every task carries acceptance checks **derived from the design's success criteria
-and edge cases — written now, before any implementation exists**. This is where
-testing quality is won:
+Write every task's checks **before implementation**, deriving them from design success
+criteria and edge cases. Each check needs an exact command and expected result.
+Never derive expectations by running the implementation. Cover failures, not just
+the happy path. For config/docs/generated files, select the narrowest direct validator
+and explain why a unit test does not apply.
 
-- Expected values come from the design, never from running the implementation later.
-- Each check is an exact command plus its expected result.
-- Cover the design's edge cases for this task, not just the happy path.
-- For non-code work (config, docs, generated files), the check is the narrowest
-  direct validator, with a note on why a unit test doesn't apply.
-- For a defect, copy the checksum-debug
-  [diagnosis contract](../checksum-debug/references/diagnosis.md) and exact
-  regression condition into the task's `## Diagnosis` section. In a light chat
-  plan, include the complete diagnosis block alongside the task and require execute to
-  restate it before editing. If a containment is active, also carry its risk,
-  rollback, monitoring, owner, removal condition, and durable follow-up into
-  `## Containment`; the follow-up must live in a durable tracker outside this
-  plan's completion set — an external issue/ticket or committed project tracking
-  entry, as defined by the router's
-  [lifecycle](../checksum/references/lifecycle.md#durable-operational-follow-up) —
-  so active containment does not deadlock finalize. Ensure the follow-up entry
-  contains the lifecycle's required resume state; a bare link is incomplete. Put
-  the same containment block in a light chat plan. A correction pursued at probable
-  or unknown confidence similarly carries the diagnosis contract's `### Residual
-  risk` section and a durable follow-up. A blocked reproduction carries its
-  `### Reproduction exception` section. A containment task's acceptance checks must
-  prove that the affected behavior is restored and that its rollback procedure is
-  executable.
+For defects, copy the [diagnosis contract](../checksum-debug/references/diagnosis.md)
+and exact regression condition into the task's `## Diagnosis`. Light plans include
+the complete block and require execute to restate it before editing.
+
+Carry applicable operational records into both task files and light plans:
+
+| Situation | Required record/checks |
+|---|---|
+| Active containment | `## Containment`: risk, rollback, monitoring, owner, removal condition, durable follow-up. Checks prove restoration and executable rollback. |
+| Probable/unknown correction | Diagnosis's complete `### Residual risk`, including durable follow-up |
+| Blocked reproduction | Diagnosis's complete `### Reproduction exception` |
+
+Follow-ups must be external issues/tickets or committed project tracker entries
+**outside this plan's completion set**, with the
+[lifecycle's required resume state](../checksum/references/lifecycle.md#durable-operational-follow-up).
+A bare link is incomplete. Active containment must not deadlock finalize.
 
 ## Write the plan
 
-Write into `<artifacts dir>/YYYY-MM-DD-<slug>/`:
+Under `<artifacts dir>/YYYY-MM-DD-<slug>/`, write:
 
-- `plan.md` — the overview — from [references/plan-template.md](references/plan-template.md)
-  (or the preferences `template:` override): status, goal, global constraints,
-  completion condition, and the task index.
-- `tasks/NN-<task-slug>.md` — one file per task — from
-  [references/task-template.md](references/task-template.md). Separate files let
-  agents claim tasks independently and let delivery happen per task.
+- `plan.md`: status, goal, global constraints, completion condition, task index.
+  First read `effective["plan.template"]`. The contract resolves the
+  [built-in default](references/plan-template.md) from the skills-library root and
+  user paths from the repository root. Unreadable override: stop and ask for a
+  corrected path or explicit built-in permission. No silent fallback or waived rules.
+- `tasks/NN-<task-slug>.md`: one file per task using
+  [references/task-template.md](references/task-template.md).
 
-Task frontmatter carries the coordination state (semantics in the router's
-`references/lifecycle.md`): `status: pending`, `depends` listing only **real**
-ordering constraints — an interface consumed, a file both would edit — so that
-everything else stays parallelizable, and `deliver`:
+Use lifecycle frontmatter: `status: pending`, `depends` with only real ordering
+constraints (consumed interface, shared edit), and `deliver`:
 
-- `plan` (default) — delivered together at finish.
-- `commit` — task-scoped commit when done; the flag records intent, but task
-  finalize still requires the user's local-review approval before committing.
-- `pr` — stacked branch/PR per task (GitHub stacking); each push still gets a
-  per-delivery user go. Flag `pr` only when tasks are genuinely independently
-  reviewable, and say so when presenting the plan for approval.
+| `deliver` | Boundary, not authorization or preference override |
+|---|---|
+| `plan` (default) | Together at finish |
+| `commit` | Task-scoped commit after task-finalize local-review approval |
+| `pr` | Stacked branch/PR per task, each push requiring a per-delivery user go. Only independently reviewable tasks qualify. State this at plan approval. |
 
-Rules that make plans executable:
+Pin contracts, not implementation bodies: names, signatures, types, responsibilities,
+failure behavior, and commands/expected output. Code blocks are only for exact
+contracts (assertions, schemas, config, public signatures). Describe other work by
+outcome/constraint. No TBDs, "add error handling", "similar to Task 2", missing names,
+or checks without commands/results.
 
-- **Contract-heavy, not code-heavy.** The plan pins down everything two tasks (or
-  the finish phase) must agree on: exact names, signatures, types, file
-  responsibilities, failure behavior, check commands with expected output. It does
-  **not** write implementation bodies — that duplicates the code once as unverified
-  pseudo-implementation and once for real, and the plan copy goes stale on first
-  contact with reality. Use code blocks only where the exact content *is* the
-  contract: a test's assertions, a schema, a config fragment, a public signature.
-  Describe everything else by outcome and constraint, and let execution write it
-  with compiler and test feedback.
-- **No placeholders.** "TBD", "add error handling", "similar to Task 2", or an
-  acceptance check without a command and expected result are plan failures.
-  Contract-heavy is not vague — every name an implementer needs is written down.
-- **Global constraints copied verbatim** from the design — every task implicitly
-  includes them.
-- **A Completion Condition section** (see template): the machine-checkable statement
-  of done, phrased so a goal evaluator reading only terminal output can judge it.
+Copy design global constraints **verbatim**. Every task inherits them.
+Include a **Completion Condition** that a goal evaluator can judge from terminal
+output alone.
 
 ## Self-review, then the gate
 
-Check the plan against the design with fresh eyes and fix inline:
+Check against the design and correct:
 
-1. Every design requirement and edge case maps to a task — list any gaps.
-2. Placeholder scan (patterns above).
-3. Interface consistency — names and signatures used in later tasks match where
-   earlier tasks defined them.
-4. Every check command can actually prove its expected result.
-5. Dependency sanity — no cycles, no `depends` entry naming a missing task, no
-   fabricated dependencies that serialize parallelizable work, and every `pr`-
-   flagged task genuinely reviewable on its own.
+1. Unmapped requirements/edge cases. List gaps.
+2. Placeholders.
+3. Inconsistent interface names/signatures between tasks.
+4. Commands that cannot prove expected results.
+5. Dependency cycles, missing targets, fabricated serialization, or `pr` tasks that
+   cannot be reviewed independently.
 
-Set `**Status:** Draft`, show the user the path, ask for review, and **stop**.
-On an explicit yes, set `**Status:** Approved` and report back to the router.
-
-Never commit the plan or design files — artifacts stay out of changesets unless the
-user explicitly asks (router `references/lifecycle.md`).
+Set `**Status:** Draft`, show the path, request review, and **stop**.
+Only an explicit yes permits `**Status:** Approved` and return to the router.
+Never commit design/plan artifacts without explicit user request (router lifecycle).
 
 ## Chat plans (light weight)
 
-When the router classified the task as light, produce the plan in chat instead of a
-file: the task list with files, interfaces where they matter, acceptance checks
-(same derivation rules — expected values from the design/root cause, written before
-implementation), and the completion condition. Keep it proportionate — a two-task
-fix needs two tasks, not template headings. One explicit yes approves it; execution
-tracks the tasks in the host's task tracker. If drafting the chat plan reveals more
-scope than light warrants, say so and upgrade to full with artifacts.
+For router-classified light work, use a proportionate chat task list: files,
+relevant interfaces, acceptance checks derived before implementation from
+design/root cause, and completion condition. One explicit yes approves it.
+Execute tracks tasks in the host tracker when available. If scope grows, report
+it and obtain approval before upgrading to full with artifacts.

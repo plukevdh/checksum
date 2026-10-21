@@ -1,84 +1,58 @@
 # Testing Policy
 
-Checksum defaults to **spec-anchored** testing rather than in-loop red-green TDD.
-This is a deliberate, evidence-based divergence from most agent workflow frameworks.
+Apply `effective["execute.testing"]` under the
+[shared preference contract](../../checksum/references/preferences.md#resolve-once-consume-everywhere),
+not an independently chosen mode/default.
 
 ## Why spec-anchored is the default
 
-- Controlled comparisons of agents doing strict in-loop TDD vs. implementing from a
-  full upfront design found **no reliable quality gain from the TDD ritual at 3-8x
-  the token cost** — and the TDD runs often produced *worse* designs, because
-  architecture emerged from whatever shape the first test locked in instead of from
-  deliberate upfront decisions (Böckeler, "TDD inside the agent loop", Thoughtworks
-  2026).
-- The same work showed agents faking or skipping the red step, and writing
-  tautological tests *despite* writing them first. The ritual does not buy the
-  honesty it promises.
-- What the research does support (TDD-Agent, TENET, Mathews & Nagappan): giving the
-  model **concrete expected behaviors before implementation** improves correctness.
-  The value is tests-as-executable-spec, not the red-green loop.
-
-Checksum therefore moves the test-first thinking to where it pays: the **plan**
-writes acceptance checks from the design before any implementation exists, and
-execution materializes them as real tests. Design pressure comes from the design
-phase and the per-task refactor checkpoint, not from incremental test-sizing.
+The plan derives checks from design before implementation. Execute materializes
+them as executable specifications. Design and per-task refactor checkpoints supply
+structural guidance. This rationale does not override the configured mode.
 
 ## Modes
 
-Selected by the `testing` preference; default `spec-anchored`.
+Apply the selected branch plus all universal rules. If `lean` conflicts with kept
+code, stop and resolve with the user before editing. Never silently change modes.
 
-### `spec-anchored` (default)
+### `spec-anchored`
 
-For each task:
-
-1. Materialize the task's acceptance checks as real automated tests **before or
-   alongside** the implementation. Expected values come from the plan and design —
-   never from running the implementation to see what it produces.
-2. Implement the task fully, with the design in view. No need to grow the code
-   test-by-test.
-3. Run the task's tests and the neighboring tests they affect; fix code (not tests)
-   until green with clean output.
+1. Materialize acceptance checks as automated tests **before or alongside**
+   implementation. Derive expectations from plan/design, never execution.
+2. Implement the full task against the design, not necessarily test-by-test.
+3. Run task and affected neighboring tests. Fix code, not tests, until output is clean.
 
 ### `strict-tdd`
 
-Classic red-green-refactor: no production code without an observed failing test;
-one behavior per cycle; minimal code to green; refactor while green. Choose this for
-high-risk logic, unfamiliar domains, or when the user wants the tightest possible
-feedback loop and accepts the cost. If a test errors instead of failing, fix the
-setup; if it passes immediately, it tests existing behavior — rewrite it.
+No production edits without an observed failing test. Each cycle covers one behavior:
+observe red, write minimal code to green, refactor while green.
+If the test errors, fix setup. If it passes immediately, rewrite it because it tests
+existing behavior.
 
 ### `lean`
 
-For spikes and throwaway prototypes only: implement, then run the plan's checks at
-the end. Anything built this way stays labeled throwaway; promoting it to kept code
-re-enters the workflow at design.
+Spikes/throwaway prototypes only: implement, then run plan checks. Label output
+throwaway. Promotion to kept code re-enters at design.
 
 ## Universal rules (every mode)
 
-- **Permanent bug fixes keep observed-red.** Write the regression test (or
-  executable reproduction) from the diagnosis contract or recorded inline
-  diagnosis and watch it fail against the pre-fix behavior before fixing. This
-  applies to every kept-code mode and cannot be disabled by project preference.
-  Record the exact command and failing result in the task Result; for light work,
-  record it in the host task tracker or an explicit execution evidence block.
-  `lean` output is throwaway and must re-enter at design before becoming kept code.
-  If reproduction is genuinely blocked, record the exact blocker and best
-  available evidence, define the strongest executable proxy check, and get the
-  user's explicit acceptance of this exception before implementation. Carry that
-  exception and residual risk into finish; never claim the proxy was observed
-  failing against the original bug.
-- **Containment uses a suppression check, not the permanent regression check.**
-  Derive it from the affected symptom, observe it fail before containment and pass
-  afterward, and keep it linked to the open diagnosis. This proves temporary
-  restoration only; it does not discharge the permanent fix's observed-red rule.
-- **No tautology.** A test's expected value never comes from executing the code
-  under test, and a test never re-runs the implementation to compute "expected".
-- **Assert real behavior, not mocks.** Mock only what cannot be used directly
-  (network, clock, external services), and never assert on the mock as the outcome.
-- **Never weaken a test to pass it.** Failing test means fix the code, or escalate
-  a plan defect. Deleting assertions, loosening matchers, or special-casing inputs
-  is falsifying evidence.
-- **Proportionality.** Config, docs, generated files, and harness metadata get the
-  narrowest direct validator (schema check, build, render), not an invented unit
-  test — record the reason in the task result.
-- **Pristine output.** Green with warnings or stray errors is not green.
+- **Permanent bug fixes require observed-red in every kept-code mode.** Derive a
+  regression test/executable reproduction from the diagnosis and observe pre-fix
+  failure before fixing. Preferences cannot disable this. Record exact command and
+  failing result in task Result (light: host tracker or explicit execution evidence).
+  If reproduction is genuinely blocked, record exact blocker and best evidence.
+  Define the strongest executable proxy and its residual risk. Obtain explicit
+  exception acceptance **before implementation**. Carry exception/risk into finish.
+  Never claim the proxy reproduced the original bug.
+- **Containment requires a symptom-derived suppression check:** observe failure
+  before containment and passing afterward. Link it to the open diagnosis.
+  Temporary restoration does not satisfy the permanent fix's observed-red rule.
+- **No tautology:** never execute code under test to derive expected values.
+- **Assert real behavior, not mocks.** Mock only unavailable direct dependencies
+  (network, clock, external services). Never assert on mocks as the outcome.
+- **Never weaken tests for green:** no deleted assertions, loosened matchers, or
+  special-cased inputs. Fix code or escalate a plan defect.
+- **Proportionality:** config, docs, generated files, and harness metadata use the
+  narrowest direct validator (schema/build/render), not invented unit tests.
+  Record the reason in task Result.
+- **Clean output:** warnings or stray errors mean not green.

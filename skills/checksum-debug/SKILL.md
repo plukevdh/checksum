@@ -5,123 +5,106 @@ description: Diagnose bugs, failing tests or builds, performance regressions, in
 
 # Checksum: Debug
 
-Debug is an entry and recovery mode, not a fifth lifecycle phase. Its product is a
-diagnosis: reproducible evidence, a causal explanation with stated confidence, and
-the boundary of a permanent fix. It may end without a code change.
+Debug is entry/recovery, not a lifecycle phase. Produce evidence, causal confidence,
+and a fix boundary, possibly without code changes. No design or plan is required
+for diagnosis.
 
-Use `## debug` and `## general` preferences passed by the calling checksum skill.
-If none were passed — including direct investigation-only use — load them yourself
-using the router's
-[preferences contract](../checksum/references/preferences.md). Do not require a
-design or plan before diagnosis.
+Consume relevant effective values, sources, and binding general/debug prose under
+the [shared preference contract](../checksum/references/preferences.md#resolve-once-consume-everywhere),
+including direct invocation.
+`<artifacts dir>` means `effective["general.artifacts-dir"]`. Other gates still apply.
 
-If you are a narrow implementation subagent, stop here and report the raw failure
-evidence to the dispatching primary. The primary owns debug preference loading,
-hypothesis accounting, diagnosis state, and router decisions.
+Narrow implementation subagent: stop and report raw failure evidence to the primary.
+The primary owns debug configuration, hypothesis accounting, diagnosis, and routing.
 
 ## Preserve the failure
 
-Before changing production code:
+Before production edits:
 
-1. Record observed vs. expected behavior, the exact command or steps, complete
-   errors and warnings, environment facts that may matter, and whether the failure
-   is deterministic.
-2. Reproduce it. For an intermittent failure, measure frequency or conditions
-   instead of calling one passing run fixed.
-3. Check recent changes and find the closest working example in the same repository.
-
-If reproduction is blocked, state exactly why and gather the next-best evidence.
-Do not fill the gap with a plausible story.
+1. Record observed/expected behavior, exact command or steps, complete errors and
+   warnings, relevant environment facts, and determinism.
+2. Reproduce. Measure intermittent frequency/conditions, not just one passing run.
+   If blocked, record the exact blocker and next-best evidence, not speculation.
+3. Check recent changes and the repository's closest working example.
 
 ## Find the failing boundary
 
-- Trace bad state backward from the symptom to where it first becomes wrong.
-- In multi-component paths, inspect input and output at each boundary to locate the
-  failing layer before drilling into it.
-- Add the smallest temporary diagnostic instrumentation needed. Keep it visibly
-  diagnostic and remove it before handoff unless the user approves pursuing it as
-  durable observability through the normal checksum flow.
-- Compare working and failing paths; list material differences before deciding
-  which one matters.
+- Trace the symptom backward to the first bad state.
+- Inspect inputs/outputs at component boundaries to locate the failing layer.
+- Use minimal, visibly temporary instrumentation. Remove it before handoff unless
+  the user approves durable observability through the normal checksum flow.
+- List material differences between working/failing paths before choosing a cause.
 
 ## Test one hypothesis at a time
 
-State one falsifiable hypothesis: **cause**, **evidence supporting it**, and the
-**result that would disprove it**. Run the smallest diagnostic experiment that
-changes one variable. Record the result before forming the next hypothesis.
+State **cause**, **supporting evidence**, and **disproving result**. Run the smallest
+one-variable experiment. Record results before the next hypothesis.
 
-Do not stack speculative fixes. Before an experiment edits production code, record
-the baseline diff and keep the edit local and uncommitted. Revert it immediately
-after recording the result. It may survive only by becoming either an explicitly
-approved containment or an approved permanent fix delivered through the normal
-checksum flow; debug itself never turns an experiment into production work. At
-handoff, inspect the full diff and disclose any diagnostic change that remains. A
-passing experiment confirms only what it tested.
+Never stack speculative fixes. Record the baseline diff before diagnostic production
+edits. Keep edits local/uncommitted and revert immediately after recording results.
+Retain only as explicitly approved containment or approved permanent fixes through
+the normal flow. Debug authorizes neither. At handoff, inspect the full diff and
+disclose remaining diagnostics. Experiments confirm only what they test.
 
-After the configured hypothesis limit (default 3) without a confirmed path, stop,
-show the evidence, and ask the user whether to investigate a new direction, revisit
-the architecture or assumptions, or pause. Repetition is an escalation signal, not
-proof that the architecture is wrong. An explicit choice to continue grants a fresh
-budget; record that extension and its direction in the diagnosis contract.
+Count disproved/inconclusive hypotheses per failure against the positive integer
+`effective["debug.hypothesis-limit"]`. At the limit without a confirmed path, stop,
+show evidence, and ask: new direction, revisit architecture/assumptions, or pause?
+Repetition signals escalation, not architectural proof. Explicit continuation grants
+a fresh budget. Record the extension and direction in the diagnosis.
 
 ## Produce the diagnosis
 
-Use [references/diagnosis.md](references/diagnosis.md). Label root-cause confidence:
+Load [references/diagnosis.md](references/diagnosis.md). Label confidence:
 
-- **confirmed** — a causal experiment or trace identified the source;
-- **probable** — converging evidence, but no direct causal confirmation;
-- **unknown** — the evidence bounds the failure but not its source.
+| Confidence | Evidence |
+|---|---|
+| **confirmed** | Causal experiment or trace identified the source |
+| **probable** | Converging evidence without direct causal confirmation |
+| **unknown** | Failure bounded, source unidentified |
 
-For a permanent fix, define the smallest fix boundary and a regression condition
-derived from the original symptom. The execute testing policy must observe that
-condition fail against the broken behavior before fixing it, except when the user
-explicitly accepts that reproduction is blocked under the testing policy's narrow
-exception.
+Define the smallest permanent fix boundary and symptom-derived regression condition.
+Execute must observe it fail before fixing, unless the user explicitly accepts the
+testing policy's narrow blocked-reproduction exception.
 
-For full-weight active work, record the concise diagnosis in the affected task's
-`## Diagnosis` section. For light fixes, put a complete `## Diagnosis` block and
-the exact regression condition in the explicit approved chat plan, mirror it into
-the host's task tracker when one exists, and restate it at execute handoff. Do not
-rely on an unstructured earlier exchange or unstated conversation memory. For
-diagnosis-only work, present it in chat.
+| Work | Diagnosis location |
+|---|---|
+| Full-weight active | Affected task's `## Diagnosis` |
+| Light fix | Complete `## Diagnosis` and exact regression condition in approved chat plan, mirrored to host tracker when available, restated at execute handoff |
+| Diagnosis only | Chat |
 
-Do not create a standalone diagnosis file by default. If the user asks to retain
-one, choose a short failure slug and place it at
-`<artifacts dir>/YYYY-MM-DD-<slug>/diagnosis.md`; reuse that directory if the work
-later becomes full weight. Like designs and plans, it is a working paper: never
-stage or commit it unless the user explicitly asks, and include it in normal
-artifact cleanup if the work later resumes. For diagnosis-only work, say that it
-persists until the user asks to clear it.
+Do not rely on unstructured chat or memory. Retain a standalone file only on request:
+`<artifacts dir>/YYYY-MM-DD-<slug>/diagnosis.md`. Reuse it for later full-weight work.
+Never stage/commit it without explicit request. Apply normal artifact cleanup if work
+resumes. For diagnosis-only work, report persistence until user-requested clearing.
 
 ## Containment before cause
 
-Operational recovery and permanent correction are different jobs. With the default
-`containment: allow-with-approval`, propose containment only when delay has real
-cost. Label it temporary and define its risk, rollback, monitoring, explicit owner,
-removal condition or deadline, and a
-[durable follow-up](../checksum/references/lifecycle.md#durable-operational-follow-up)
-outside the current plan's completion set. Get user approval to pursue it, then
-return to the router: application requires at least a light design and plan, an
-executable check that the containment restores the affected behavior, the normal
-execute adversarial review, human local-review gate, and finish delivery record.
-Keep the diagnosis and containment open. `containment: require-cause` forbids
-deployed containment until a causal path is confirmed; `uncertain-fix:
-require-cause` separately forbids a permanent production correction at probable or
-unknown confidence. Both still permit local, reverted diagnostic edits.
+Branch on `effective["debug.containment"]`:
+
+- `allow-with-approval`: propose only when delay has real cost. Label it temporary.
+  Define risk, rollback, monitoring, owner, removal condition/deadline, and a
+  [durable follow-up](../checksum/references/lifecycle.md#durable-operational-follow-up)
+  outside this plan's completion set. Obtain approval, then return to the router.
+  Application requires at least light design/plan, an executable restoration check,
+  execute adversarial review, human local-review gate, and finish delivery record.
+  Keep diagnosis and containment open.
+- `require-cause`: no deployed containment before a confirmed causal path.
+  Confirmation still requires approval and normal build/review.
+
+Separately, for permanent corrections at probable/unknown confidence,
+`effective["debug.uncertain-fix"]` either blocks (`require-cause`) or lets the router
+request explicit approval with the complete residual-risk record
+(`allow-with-approval`). Neither policy authorizes production work/delivery here.
+Both permit local, reverted diagnostic edits.
 
 ## Handoff
 
 - Diagnosis only or external/environmental cause: report evidence, confidence, and
-  next observable signal; stop.
-- Permanent fix: return to the `checksum` router with the diagnosis. If confidence
-  is probable or unknown, the router first asks whether to investigate further,
-  proceed with that uncertainty, or stop. Proceeding requires the residual-risk
-  record defined by the router. Then let the router recommend a weight and the user
-  confirm or override it; do not make the diagnosis itself imply heavier ceremony.
-- Approved containment: return to the router for the light/full build flow; debug
-  has authorized no production edit or delivery.
-- Unexpected execute failure: update the affected task with the diagnosis, then
-  return to the router's confidence gate. Resume execute only when the cause is
-  confirmed, or the user explicitly chooses to proceed under the uncertain-fix
-  policy, and the approved plan still describes the correct fix. Otherwise revise
-  the plan/design or continue investigating before editing.
+  next observable signal, then stop.
+- Permanent fix or approved containment: return diagnosis to the router with
+  relevant effective values/sources and binding prose. For uncertain fixes, include
+  `effective["debug.uncertain-fix"]` and the residual-risk record for the gate above.
+  Router recommends weight, user confirms/overrides. Diagnosis implies no heavier ceremony.
+- Unexpected execute failure: update the task and return to the same router
+  confidence gate. Resume only after passing that gate and only if the approved
+  plan describes the correction. Otherwise revise plan/design or investigate.

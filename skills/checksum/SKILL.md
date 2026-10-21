@@ -5,149 +5,98 @@ description: Start or resume checksum for features, bug diagnosis and fixes, ref
 
 # Checksum: Workflow Router
 
-Checksum is a four-phase build loop: **design → plan → execute → finish**, with
-**debug** as an entry and recovery mode when the cause is unknown. This skill
-decides what weight the task deserves, which mode or phase applies, and hands off
-to the relevant skill.
-
-Core principles, in priority order:
-
-1. **Direct user instructions beat preferences, which beat framework defaults.**
-2. **Design before code.** Upfront design (data shapes, contracts, edge cases) is the
-   highest-leverage quality step for an agent — more than any testing ritual.
-3. **Evidence before claims.** No phase completes on "should work." Fresh command
-   output or it did not happen.
-4. **Approval gates never scale down.** Ceremony shrinks with the task; the human's
-   yes before implementation does not.
+Route **design → plan → execute → finish**; use **debug** for unknown causes.
+User instructions beat preferences, which beat defaults. Require design approval
+before implementation, fresh evidence before completion, and local-review approval
+before delivery or cleanup. These gates apply at every weight.
 
 ## Step 1: Load preferences
 
-Read these files if they exist (both may apply; the project file wins where they conflict):
+Read the [preferences contract](references/preferences.md#resolve-once-consume-everywhere)
+and resolve optional user/project files once. Never create a missing preferences
+file. Pass relevant `effective` values, sources, and binding prose to each phase.
 
-1. `~/.checksum/preferences.md` — user-wide preferences
-2. `.checksum/preferences.md` — project preferences, at the repository root
+For implicit activation, `effective["general.activation"] = manual` means neither
+offer nor start; `suggest` means offer once and respect the answer. Explicit
+invocations run either way. `<artifacts dir>` is `effective["general.artifacts-dir"]`.
 
-Preferences are plain markdown: a `## <phase>` heading per phase plus an optional
-`## general` section, containing prose directives the phase skills must obey. The
-format and recognized settings are documented in [references/preferences.md](references/preferences.md).
-If neither file exists, use the defaults stated in each skill — never invent a
-preferences file, and never treat its absence as an error.
-
-Carry the relevant preference sections into every phase you run or delegate.
+Cleanup-only requests enter finish's
+[cleanup policy](../checksum-finish/SKILL.md#cleanup-policy-both-scopes) with the
+delivery ledger and retained paths, even for a Complete plan. Resolve current
+preferences and obtain scope approval; do not restart implementation. Changed code
+uses the normal flow.
 
 ## Step 2: Diagnose before classifying a fix
 
-For a reported defect, failing test or build, performance regression, integration
-failure, or unexpected behavior:
+For defects, failed checks, regressions, or unexpected behavior:
 
-- No current investigation and no cause established by causal evidence → invoke
-  `checksum-debug`.
-- Cause already confirmed under the checksum-debug
-  [confidence definitions](../checksum-debug/references/diagnosis.md) → state the
-  causal evidence, reproduction (or exact blocker), and regression condition inline
-  and carry them forward. Do not invoke debug merely to produce a formal contract.
-- Probable or unknown diagnosis after investigation → show the confidence and
-  evidence, then ask whether to investigate further, proceed with that uncertainty,
-  or stop. `uncertain-fix: require-cause` removes the proceed option. Otherwise, a
-  correction shipped with an unconfirmed cause is provisional: the plan and finish
-  record must carry the residual risk, rollback, falsifying/monitoring signal,
-  explicit owner, and durable follow-up outside the current plan's completion set.
-  Do not automatically loop back into debug or silently treat inference as
-  confirmation.
+- Cause unexplained and not yet investigated → `checksum-debug`.
+- Confirmed cause → carry causal evidence, reproduction or exact blocker, and
+  regression condition forward. Do not run debug merely to format them.
+- Probable/unknown after investigation → show evidence/confidence and ask:
+  investigate further, proceed provisionally, or stop.
+  `effective["debug.uncertain-fix"] = require-cause` forbids proceeding.
+  Provisional fixes require accepted residual risk, rollback, falsifying/monitoring
+  signal, owner, and durable follow-up outside this plan's completion set.
 
-Debug does not choose task weight or implement production changes, including
-containments. Those go through the normal design, plan, execute, review, and finish
-gates.
+Use debug's [confidence definitions](../checksum-debug/references/diagnosis.md)
+when assessing evidence. Never promote inference to confirmation or automatically
+repeat debug. Debug neither selects weight nor implements production fixes or
+containment; those require the build/review gates.
 
 ## Step 3: Classify the weight
 
-Say the classification out loud so the user can override it:
+State the classification; the user can override it:
 
-- **Spike** — a feasibility question whose output is an answer, not kept code.
-  State the question and probe in 2–3 sentences, get a nod, investigate cheaply,
-  report a recommendation. Anything built is labeled throwaway. No artifacts.
-- **Light** — a small, bounded change to a flow that already exists in this repo.
-  Most bug fixes and debugging outcomes land here. The full ceremony happens **in
-  chat, with no artifact files**: a short design (approach, files touched — and for
-  bugs, the reproduction, diagnosis, confidence, and regression condition) plus a
-  chat plan (task list with acceptance checks, per the plan skill's shaping rules).
-  For small changes, present both in one message with one approval; **stop and wait
-  for the yes**, then run execute and finish as normal, with the approved chat plan
-  standing in for the plan file.
-- **Full** — new capabilities, new components, interface changes, anything with
-  persistence, security, concurrency, or external effects. All four phases with
-  written artifacts. The artifact is what scales between light and full — the
-  ceremony (design thinking, acceptance checks, approval, verification) is
-  identical.
+| Weight | Use and required approval |
+|---|---|
+| Spike | Feasibility answer, not kept code. Propose question/probe, get approval, investigate, recommend. Label built code throwaway; no artifacts. |
+| Light | Bounded change to an existing flow. Present design (approach/files; diagnosis and regression for defects) and chat plan (tasks/acceptance checks). Stop for approval, then execute/finish normally without artifact files. |
+| Full | New capabilities/components/interfaces, persistence, security, concurrency, or external effects. All phases with written artifacts and normal approval gates. |
 
-When in doubt, don't assume — present the choice with a one-line cost/benefit and
-your recommendation, and let the user pick the weight. When complexity grows
-mid-task, stop, describe what changed, and ask whether to upgrade; never silently
-continue at the old weight, and never change weight in either direction without the
-user's call.
+Use plan's shaping rules for chat plans too. When uncertain, recommend a weight
+with its tradeoff and ask. Growing complexity requires a pause and user decision;
+never silently change weight in either direction.
 
 ## Step 4: Select the phase (full weight)
 
-An explicitly retained diagnosis uses
-`<artifacts dir>/YYYY-MM-DD-<slug>/diagnosis.md` at any weight and seeds that
-directory if work grows. Full-weight build artifacts live in the same directory
-(`artifacts dir` defaults to `docs/checksum/` and is overridable via preferences):
+**Existing PR feedback precedes missing-artifact selection.** Read the durable PR
+record and classify the revision, not the completed change. Bounded feedback may
+use an approved light chat plan; new/full scope follows normal gates. Do not
+recreate cleared artifacts or silently downgrade scope. Prefer an ordinary PR
+branch checkout; isolation is optional for safety/concurrency.
 
-- `design.md` — the design, with `**Status:** Draft | Approved`
-- `plan.md` — the plan overview, with `**Status:** Draft | Approved | Active | Complete`
-- `tasks/NN-<task-slug>.md` — one claimable file per task, tracked in frontmatter
-  (`status: pending | claimed | done | blocked`, `depends`, `deliver`)
+Full artifacts use `<artifacts dir>/YYYY-MM-DD-<slug>/`: `design.md`, `plan.md`,
+and `tasks/NN-<task-slug>.md`. An explicitly retained `diagnosis.md` uses the same
+layout at any weight. Use the named slug or match existing work. Select first:
 
-Use the slug the user named; otherwise match the change being discussed against
-existing artifact directories. Then select the first phase that applies:
+| Condition | Phase |
+|---|---|
+| Design absent, incomplete, stale, or question-incomplete | design |
+| Design question-complete and Approved; current plan absent | plan |
+| Approved/Active plan has unfinished tasks or failing checks | execute |
+| All tasks done and verified; plan Active | finish |
 
-1. **design** — no design exists, or it is incomplete or stale (its goal,
-   constraints, or approach no longer describe the requested work).
-2. **plan** — design is question-complete and Approved but no current plan
-   (overview + task files) exists. Any unanswered design question routes back to
-   design/user clarification, not plan.
-3. **execute** — plan is Approved or Active with tasks not yet `done` (pending,
-   claimed, or blocked) or with failing checks.
-4. **finish** — every task file is `done` and verified, plan status still Active.
-
-A plan with `**Status:** Complete` is closed; a new request gets a new slug.
-Details and staleness rules: [references/lifecycle.md](references/lifecycle.md).
-
-Artifacts are working papers, not deliverables: **never stage or commit anything
-under the artifacts directory unless the user explicitly asks** — rules in
-lifecycle.md.
+Complete plans stay closed; new scope gets a new slug. For artifacts, task
+coordination, or resumption, read [lifecycle](references/lifecycle.md).
+Never stage/commit artifacts unless explicitly requested in this session.
 
 ## Step 5: Hand off
 
-Invoke the mode or phase skill and follow it exactly:
+Invoke `checksum-<phase>` and follow it. Read only references needed by the current
+phase/condition; do not preload the library or README.
 
-| Mode / phase | Skill |
-|---|---|
-| debug (from Step 2, not a build phase) | `checksum-debug` |
-| design | `checksum-design` |
-| plan | `checksum-plan` |
-| execute | `checksum-execute` |
-| finish | `checksum-finish` |
+After debug, apply Step 2 unless diagnosis-only or paused/stopped. From active
+execute, keep the approved weight only if the correction remains in-plan with no
+new containment. Changed fix boundaries return to plan; changed behavior/scope
+returns to design, both for approval. This applies to chat plans too.
 
-After debug reports, return to Step 2 unless the user chose pause/stop or the work
-was diagnosis-only. For debug invoked from an active execute phase, run only Step
-2's confidence gate. Resume execute without reclassifying weight only when the
-approved plan already describes the correction and no new containment scope was
-introduced. A new containment or changed fix boundary returns to plan (or design
-when behavior/scope changed) for user approval first; this applies equally to full
-artifacts and light chat state. After each full-weight build phase reports, return
-to Step 4 and select again; for light work, continue to the next phase represented
-by the approved chat state. Stop early only when the user asked for design-only or
-plan-only work.
+After a full phase, select again at Step 4; light work follows its approved chat
+state. Continue through finish unless the user requested design-only or plan-only.
 
 ## Gates and interrupts
 
-- Never begin implementation before the design is approved — for light tasks the
-  design is two sentences in chat, but the approval is still a hard stop. An
-  unanswered design question also blocks planning regardless of status.
-- Pause and ask when you hit real ambiguity, growing scope, a destructive action,
-  or an external effect (push, publish, API calls with side effects).
-- If an artifact turns out stale mid-phase, return to the earlier phase. Do not
-  patch around a wrong design from inside execute.
-- If a failure's cause is unknown, return to `checksum-debug`; do not guess from
-  inside design or execute.
+- Ask on ambiguity, growing scope, destructive actions, or external effects.
+- Unanswered design questions block planning regardless of status.
+- Stale artifacts return to their owning phase; do not patch around them.
+- Unknown failures return to debug, not speculative implementation.

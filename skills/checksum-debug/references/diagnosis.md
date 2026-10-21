@@ -1,7 +1,6 @@
 # Diagnosis Contract
 
-The diagnosis is compact enough for chat and complete enough that a different
-agent can design or implement the fix without repeating the investigation.
+Record enough evidence for another agent to design/implement without reinvestigation.
 
 ```markdown
 ## Diagnosis
@@ -21,8 +20,8 @@ agent can design or implement the fix without repeating the investigation.
 
 1. [Hypothesis] — [experiment] — [confirmed / disproved / inconclusive]
 
-**Investigation budget:** [N hypotheses used; any user-approved extension and its
-new direction]
+**Investigation budget:** [N used / effective["debug.hypothesis-limit"], approved
+extensions and directions]
 
 ### Root cause
 
@@ -32,26 +31,21 @@ new direction]
 
 ### Residual risk (only when proceeding at probable or unknown confidence)
 
-For a correction pursued at **probable** or **unknown** confidence:
-
 **Residual risk:** [what the inferred cause or correction may miss]
 **Rollback:** [exact reversal]
 **Falsifying / monitoring signal:** [observation and threshold]
 **Owner:** [person or durable team identity]
-**Follow-up:** [external issue/ticket or committed project tracker anchor; its entry
-must contain current evidence, confidence, next investigation signal, residual
-risk, owner, and completion condition]
+**Follow-up:** [external issue/ticket or committed project tracker anchor containing
+current evidence, confidence, next investigation signal, residual risk, owner, completion condition]
 **Approved by:** [explicit user approval reference]
 
 ### Fix boundary
 
-[The smallest behavior or component a permanent correction must change, plus what
-must remain unchanged.]
+[Smallest behavior/component to change, and what must remain unchanged]
 
-**Regression condition:** [check derived from the original symptom that must fail
-against the broken behavior and pass after the fix, or the approved proxy below]
-**Observed-red evidence:** [execute fills before fixing: exact command and failing
-result, or a reference to the approved reproduction exception]
+**Regression condition:** [symptom-derived check: fails broken, passes fixed, or approved proxy below]
+**Observed-red evidence:** [execute records before fixing: exact command/failure,
+or approved reproduction exception reference]
 
 ### Reproduction exception (only when reproduction is blocked)
 
@@ -68,11 +62,10 @@ result, or a reference to the approved reproduction exception]
 **Monitoring:** [signal and threshold]
 **Remove when:** [condition or deadline]
 **Owner:** [person or durable team identity]
-**Follow-up:** [external issue/ticket or committed project tracker anchor; its entry
-must contain current evidence, confidence, next investigation signal, containment
-risk, owner, and removal condition]
+**Follow-up:** [external issue/ticket or committed project tracker anchor containing
+current evidence, confidence, next investigation signal, containment risk, owner, removal condition]
 **Approved by:** [explicit user approval reference]
 ```
 
-Do not write a design or implementation plan inside the diagnosis. It establishes
-facts and boundaries; the checksum router chooses the ceremony for the fix.
+Record facts and boundaries, not design or implementation steps. The router selects
+the fix's ceremony.
