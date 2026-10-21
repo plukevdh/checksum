@@ -152,6 +152,10 @@ implementation.
 Finish runs at two scopes: **task finalize** ships a delivery-flagged task (stacked
 commit/PR, then cleanup when eligible) and **plan finalize** verifies the
 integrated whole, ships the condensed plan record, and handles eligible cleanup.
+For isolated tasks, reuse existing isolation, then prefer harness-native worktrees
+(Delta, Claude Code, Codex app). Only without native support, use `git worktree add`
+under `general.worktrees-dir` (default `.checksum/worktrees/`). Never nest isolation
+or remove harness-owned checkouts.
 Anything incomplete is reported loudly — every gap with its exact resume action —
 and finalize refuses to proceed past it.
 
@@ -211,7 +215,8 @@ section for the same key. A direct user instruction wins over preferences.
 Use the canonical keys below in preferences YAML frontmatter. Matching phase
 sections also accept short forms (for example, `testing: lean` under `## execute`
 means `execute.testing: lean`). The legacy headed `artifacts dir` under
-`## general` maps to `general.artifacts-dir`. Legacy `finish.artifacts: clear` is
+`## general` maps to `general.artifacts-dir`; `worktrees dir` maps to
+`general.worktrees-dir`. Legacy `finish.artifacts: clear` is
 accepted as a compatibility alias and normalized to `clean` by the central
 contract; new examples use only `clean`.
 
@@ -241,6 +246,7 @@ defaults and resolution contract live in
 | Canonical key | Allowed values | Default | Meaning |
 |---|---|---|---|
 | `general.artifacts-dir` | dedicated artifact-directory path | `docs/checksum` | Base directory for checksum working artifacts. Root, ownership, and deletion targets must pass the contract's path safety checks. |
+| `general.worktrees-dir` | path | `.checksum/worktrees` | Fallback Git-worktree directory when native isolation is unavailable. External paths are allowed with explicit location authorization. |
 | `general.activation` | `manual` / `suggest` | `suggest` | Run only on explicit invocation, or offer checksum once when a design-bearing change starts. |
 | `debug.containment` | `allow-with-approval` / `require-cause` | `allow-with-approval` | Permit temporary containment with explicit approval and safeguards, or require a confirmed cause first. |
 | `debug.uncertain-fix` | `allow-with-approval` / `require-cause` | `allow-with-approval` | Permit a permanent fix at probable/unknown causal confidence with explicit approval and safeguards, or require a confirmed cause. |
@@ -272,6 +278,7 @@ global configuration and do not belong in the preferences files:
 | `claimed-by` | session/link | empty until claim | Identifies the session that claims the task. |
 | `depends` | task ID list | `[]` | Tasks that must complete first. |
 | `deliver` | `plan` / `commit` / `pr` | `plan` | Deliver with the whole plan, or finalize this task as its own commit or PR. |
+| `worktree` | path + branch | empty unless isolated | Locates the task's checkout for resume and eligible cleanup; does not authorize removing harness-owned isolation. |
 
 Likewise, `name` and `description` in `SKILL.md` are skill packaging metadata,
 not user configuration.

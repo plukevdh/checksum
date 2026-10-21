@@ -55,7 +55,8 @@ When due, apply the independent resource settings:
   Revalidate artifact path safety immediately before deletion. Changed preferences
   never retarget deferred records. Unexpected contents/uncertain ownership block deletion.
 - `effective["finish.worktrees"] = keep`: retain worktrees. With `clean`, remove
-  only eligible checksum-created worktrees. Preserve needed or retained artifacts
+  only eligible Git-fallback worktrees checksum created; locate them via task
+  `worktree` metadata and confirm ownership. Preserve needed or retained artifacts
   outside the target first. Keep branches and PRs. Run `git worktree remove` from
   outside a Git-managed target, never a directory delete. Never force-remove
   dirty/untracked worktrees. Never remove user-owned or harness-managed isolation.

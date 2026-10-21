@@ -69,7 +69,9 @@ Prefer numeric order:
    `effective["finish.worktrees"]`, and `effective["finish.artifacts"]`.
    `deliver` selects a unit, never configuration or authorization.
    Stack each `pr` branch from its predecessor, using separate worktrees for
-   parallel agents.
+   parallel agents. Follow the [worktree order](../checksum/references/lifecycle.md#worktrees):
+   existing isolation → harness-native → Git fallback under `<worktrees dir>`.
+   Record the path and branch in task `worktree` metadata.
 
 If blocked, set `status: blocked` and record the reason in Result.
 

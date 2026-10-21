@@ -8,7 +8,7 @@
     {
       "name": "checksum",
       "description": "A minimal, evidence-driven design, plan, execute, and finish workflow with diagnosis for unexplained failures.",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "source": "./"
     }
   ]

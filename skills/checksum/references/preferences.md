@@ -12,8 +12,8 @@ contract, not an executable loader. Task metadata is not configuration.
 2. Apply user headings → user frontmatter → project headings → project frontmatter
    → direct user instructions. Preserve nonconflicting prose.
 3. Normalize aliases first: headed `artifacts dir` and legacy
-   `general.artifacts dir` → `general.artifacts-dir`; `finish.artifacts: clear`
-   → `clean`.
+   `general.artifacts dir` → `general.artifacts-dir`; headed `worktrees dir` and
+   `general.worktrees dir` → `general.worktrees-dir`; `finish.artifacts: clear` → `clean`.
 4. Ask on unknown frontmatter keys, duplicate keys at equal precedence, invalid
    values, or conflicting binding rules. Paths/instructions/model assignments
    must be nonempty; limits must be positive integers. Never silently default.
@@ -33,6 +33,7 @@ evidence. Those gates remain mandatory.
 | Canonical key | Values | Default |
 |---|---|---|
 | `general.artifacts-dir` | dedicated directory path | `docs/checksum` |
+| `general.worktrees-dir` | path | `.checksum/worktrees` |
 | `general.activation` | `manual` / `suggest` | `suggest` |
 | `debug.containment` | `allow-with-approval` / `require-cause` | `allow-with-approval` |
 | `debug.uncertain-fix` | `allow-with-approval` / `require-cause` | `allow-with-approval` |
