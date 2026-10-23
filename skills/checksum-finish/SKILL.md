@@ -90,7 +90,7 @@ or ask. Never bury incompleteness or call it "mostly done".
 - **Task:** all steps checked, acceptance checks observed passing, Result filled,
   dependencies done, and resolved task review present.
 - **Plan:** every task `done`; inspect its checked steps, passing acceptance
-  evidence, and populated Result. Every design criterion evidenced, change-wide
+  evidence, and populated Result. Every design scenario evidenced, change-wide
   review resolved, every delivery-flagged task shipped with hash/PR URL in Result.
   List pending/claimed/blocked tasks. Explicitly changed `deliver: plan` joins plan
   delivery. Isolated undelivered tasks block finalize.
@@ -121,7 +121,8 @@ Scope/dependency/behavior changes return plan to Draft for approval.
 Run every **Full Verification** command after the final code change on the integrated
 tree: stack tip/integration branch, never mid-stack. Read complete output/exit status
 under [verification rules](references/verification.md).
-Matrix: every design criterion → implementation → fresh command/result.
+Matrix: every design scenario → implementation → fresh command/result, commands
+taken from the plan's Criterion Map.
 Apply risk-record verification. Required failures keep the plan Active: report and
 return to execute, not user review.
 

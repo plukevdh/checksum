@@ -123,7 +123,7 @@ changeset, not future work.
 | Status | Meaning | Who sets it |
 |---|---|---|
 | Draft | Written, not yet approved by the user | design/plan phase |
-| Approved | User said yes to this exact content (including task delivery flags) | design/plan phase, only after an explicit yes |
+| Approved | User said yes to this exact content (including task delivery flags) | design/plan phase, only after an explicit yes. A plan is never Approved while its design is Draft, even if drafted during design |
 | Active | Execution has started against this plan | execute phase, before the first edit |
 | Complete | All tasks done and verified fresh at plan finalize | finish phase, only after verification passes |
 

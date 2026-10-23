@@ -36,9 +36,11 @@ set that owns removal. Omit when none.]
 **Failure behavior:** [What this component does on bad input / partial failure,
 from the design's edge-case section.]
 
-**Acceptance checks** (expected values from the design, written before implementation):
+**Acceptance checks** (derived from the design's acceptance scenarios and edge cases,
+written before implementation; each cites the scenario it proves):
 
 ```
+Proves: SC1 (failure)
 Run: <exact command>
 Expect: <specific output, count, or exit status>
 ```

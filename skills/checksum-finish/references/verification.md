@@ -14,11 +14,12 @@ Before any claim of passing, fixed, done, or working:
 
 ## Evidence matrix
 
-| Design success criterion | Implementation evidence | Command | Result |
+| Scenario | Implementation evidence | Command | Result |
 |---|---|---|---|
-| [exact criterion from design.md] | [file / behavior / diff hunk] | `fresh command` | exit status + counts |
+| [SC ID and scenario text from design.md] | [file / behavior / diff hunk] | `fresh command` from the plan's Criterion Map | exit status + counts |
 
-Every success criterion gets a row. A criterion with no provable row is unmet —
+Every design scenario gets a row; the command comes from the plan's Criterion Map
+and task checks, never from the design. A scenario with no provable row is unmet —
 report the gap, don't paper over it.
 
 ## Freshness and sufficiency

@@ -4,16 +4,23 @@
 **Status:** Draft
 **Slug:** `<slug>`
 
+> Written for the person who wants this change. It records what will be built, why,
+> and how anyone will know it is done. It stays true if the implementer makes
+> different engineering choices. Files, internal names, current code structure, and
+> commands live in the plan and its task files, not here.
+
 ## Goal
 
 [The user-visible or system result, in one or two sentences.]
 
 ## Success Criteria
 
-[Each criterion is observable and names its proof. These become acceptance checks in
-the plan and the verification matrix at finish.]
+[Each criterion is an outcome the user or system can observe, stated in the user's
+terms, with a stable ID. No commands, tests, or file paths: the plan decides how
+each is proven and cites the ID.]
 
-- [Criterion] — proven by: [exact command / behavior / artifact]
+- **SC1** — [Who or what observes it] sees [behavior] when [situation].
+- **SC2** — …
 
 ## Scope
 
@@ -25,7 +32,8 @@ the plan and the verification matrix at finish.]
 
 ## Current State
 
-[What the repository does today in this area.]
+[What the system does today in this area, described by behavior and component. No
+file paths or line numbers; those belong in the plan.]
 
 ## Diagnosis (defects only)
 
@@ -51,22 +59,31 @@ non-defects.]
 
 ## Design
 
-[Components, responsibilities, interfaces, data flow. Diagrams welcome where they
-beat prose.]
+[Components by responsibility, how they interact, and how data moves between them.
+Name things by role, not by file or class. Diagrams welcome where they beat prose.]
 
-### Data shapes and contracts
+### Commitments
 
-[Types, schemas, signatures other components depend on — exact names.]
+[Contracts visible from outside this change that the user is approving and that
+would be costly to reverse: public interfaces, persisted formats, configuration
+keys, compatibility promises. Use exact names only where the name itself is the
+contract (a CLI flag, a public endpoint, a config key). Internal signatures and
+types are decided in the plan.]
 
 ### Edge cases and failure behavior
 
 [Malformed input, empty states, concurrency, partial failure, resource limits — what
-happens in each. Whatever is missing here will be missing from the code.]
+the observer sees in each. Whatever is missing here will be missing from the code.]
 
-## Verification Strategy
+## Acceptance Scenarios
 
-[How the implementation will prove each success criterion: test approach, manual
-checks, and anything that needs special setup.]
+[What "it works" looks like, per SC ID, in product terms: the situation, what the
+observer does or what occurs, and what they then see. Include the failure-side
+scenarios from the edge cases. This is the target the plan's checks must hit; how it
+is exercised (which tests, which commands, which setup) is the plan's decision.]
+
+- **SC1** — Given [situation], when [action or event], then [observed result].
+- **SC1 (failure)** — Given [bad input / partial failure], then [observed result].
 
 ## Resolved Questions & Assumptions
 
@@ -78,3 +95,12 @@ the design Draft/Blocked and prevents planning.]
   [User and date.]
 - **Assumption:** [Bounded non-material assumption.] **Evidence:**
   [Why it is safe to decide.] **Impact if false:** [What changes or blocks.]
+
+## Deferred to the plan
+
+[Choices this design deliberately leaves to the planner, each with any constraint
+on it. A few lines, not an appendix: exploration findings (files, structure,
+existing interfaces) are re-derived and recorded in the plan's Implementation
+Context and task files. The user is not asked to approve this section.]
+
+- [Deferred choice] — [constraint, or "none"]

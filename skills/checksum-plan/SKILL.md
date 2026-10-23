@@ -5,9 +5,11 @@ description: Write or revise a checksum implementation plan from an approved des
 
 # Checksum: Plan
 
-Make tasks executable with **zero conversation context**. Put all required context
-in the plan/linked design. Full weight uses files, light uses chat.
-Both follow this skill's shaping/acceptance rules.
+The plan is written **for the implementer, executor, and verifier**: it holds the
+code-level context, the implementation decisions, and the exact checks that prove
+the design's criteria. Make tasks executable with **zero conversation context**.
+Put all required context in the plan/linked design. Full weight uses files, light
+uses chat. Both follow this skill's shaping/acceptance rules.
 
 Consume relevant effective values, sources, and binding general/plan prose under
 the [shared preference contract](../checksum/references/preferences.md#resolve-once-consume-everywhere),
@@ -16,14 +18,21 @@ including direct invocation.
 Require a slug and Approved design from the router. Missing/stale state returns there.
 
 Read the complete design before drafting. Status alone does not prove question
-completeness. Resolve any question/uncertain assumption affecting scope, behavior,
-risk, implementation choices, verification, or external effects with the user, one
-at a time. Record answers in a revised design and obtain renewed approval.
-Never transfer these decisions to plan steps or implementers.
+completeness. Resolve any question/uncertain assumption affecting scope, observable
+behavior, risk, how done is judged, or external effects with the user, one at a
+time. Record those answers in a revised design and obtain renewed approval.
+Questions that only affect implementation choices are yours to settle, consulting
+the user when the choice is consequential to them; record them in the plan's
+`Decisions`, never in the design and never deferred to plan steps or implementers.
 
 ## Shape the work
 
-Read affected code before defining:
+The design is behavior-level by rule; this phase supplies the code-level detail.
+Read affected code and write `Implementation Context` first: modules, files,
+existing interfaces with exact names, conventions, and entry points. If the design
+phase already drafted this section, reverify it against the current code rather
+than trusting it. Then settle the design's `Deferred to the plan` items in
+`Decisions`. Then define:
 
 - Files to create/modify and each file's responsibility.
 - Exact interface names, signatures, and types consumed between tasks.
@@ -36,10 +45,14 @@ scaffolding, or unrelated refactors.
 
 ## Acceptance checks are the heart of each task
 
-Write every task's checks **before implementation**, deriving them from design success
-criteria and edge cases. Each check needs an exact command and expected result.
-Never derive expectations by running the implementation. Cover failures, not just
-the happy path. For config/docs/generated files, select the narrowest direct validator
+Write every task's checks **before implementation**, deriving them from the design's
+acceptance scenarios and edge cases. The design states scenarios in product terms;
+this phase decides how each is exercised (test level, command, setup) and what
+result counts. Each check cites the scenario it proves and gives an exact command
+and expected result. Fill the plan's `Criterion Map` so every scenario, including
+failure-side ones, has at least one proving check; a scenario with none is a gap,
+not an omission. Never derive
+expectations by running the implementation. Cover failures, not just the happy path. For config/docs/generated files, select the narrowest direct validator
 and explain why a unit test does not apply.
 
 For defects, copy the [diagnosis contract](../checksum-debug/references/diagnosis.md)
@@ -94,11 +107,12 @@ output alone.
 
 Check against the design and correct:
 
-1. Unmapped requirements/edge cases. List gaps.
+1. Unmapped scenarios or edge cases (Criterion Map has a row for every one). List gaps.
 2. Placeholders.
-3. Inconsistent interface names/signatures between tasks.
-4. Commands that cannot prove expected results.
-5. Dependency cycles, missing targets, fabricated serialization, or `pr` tasks that
+3. Behavior or scope decided here rather than in the design: return it to design.
+4. Inconsistent interface names/signatures between tasks.
+5. Commands that cannot prove expected results.
+6. Dependency cycles, missing targets, fabricated serialization, or `pr` tasks that
    cannot be reviewed independently.
 
 Set `**Status:** Draft`, show the path, request review, and **stop**.
@@ -107,8 +121,9 @@ Never commit design/plan artifacts without explicit user request (router lifecyc
 
 ## Chat plans (light weight)
 
-For router-classified light work, use a proportionate chat task list: files,
-relevant interfaces, acceptance checks derived before implementation from
-design/root cause, and completion condition. One explicit yes approves it.
+For router-classified light work, use a proportionate chat task list: files and
+relevant existing interfaces (the implementation context), decisions, acceptance
+checks derived before implementation from the chat design's criteria or root cause,
+and completion condition. One explicit yes approves it.
 Execute tracks tasks in the host tracker when available. If scope grows, report
 it and obtain approval before upgrading to full with artifacts.

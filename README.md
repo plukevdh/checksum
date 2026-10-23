@@ -10,11 +10,18 @@ with your preferences.
 
 ## Philosophy
 
-- **Design is where quality is won.** Data shapes, contracts, and edge cases get
-  decided before code exists. Evidence shows this beats letting architecture emerge
-  from incremental implementation — or from incremental tests.
+- **Design is where quality is won.** Behavior, boundaries, public commitments, and
+  edge cases get decided before code exists. Evidence shows this beats letting
+  architecture emerge from incremental implementation — or from incremental tests.
+- **Two documents, two readers.** The design is written for the person who wants
+  the change: what, why, and what "it works" looks like in product terms. The plan
+  is written for the agents that build, execute, and verify: files, interfaces,
+  decisions, and the exact checks that prove each design scenario. Code-level
+  detail never appears in the design, so approving it means approving the outcome,
+  not an implementation guess.
 - **Tests as spec, not ritual.** Acceptance checks are written into the plan from
-  the design, before implementation, and become real tests during execution.
+  the design's scenarios, before implementation, and become real tests during
+  execution.
   Strict in-loop red-green TDD is available as a preference, not imposed — research
   on agents doing TDD shows the ritual costs 3-8x tokens without reliable quality
   gains. Observed-red stays mandatory where it's cheap and meaningful: bug-fix
@@ -144,8 +151,8 @@ implementation.
 
 | Phase | Output (full weight) | Gate |
 |---|---|---|
-| design | `docs/checksum/YYYY-MM-DD-<slug>/design.md` | you approve the design |
-| plan | `.../plan.md` — tasks with spec-derived acceptance checks | you approve the plan |
+| design | `docs/checksum/YYYY-MM-DD-<slug>/design.md` — goal, scope, commitments, acceptance scenarios in product terms | you approve the design |
+| plan | `.../plan.md` — implementation context, decisions, criterion map, tasks with exact acceptance checks | you approve the plan |
 | execute | implementation task by task, evidence per task, adversarial review per delivery unit | agent stops on blockers |
 | finish | loud completeness scan + fresh verification + condensed record + cleanup | **you review locally before any commit/push/PR/worktree cleanup** |
 

@@ -51,7 +51,7 @@ State the classification; the user can override it:
 | Weight | Use and required approval |
 |---|---|
 | Spike | Feasibility answer, not kept code. Propose question/probe, get approval, investigate, recommend. Label built code throwaway; no artifacts. |
-| Light | Bounded change to an existing flow. Present design (approach/files; diagnosis and regression for defects) and chat plan (tasks/acceptance checks). Stop for approval, then execute/finish normally without artifact files. |
+| Light | Bounded change to an existing flow. Present design (goal, approach, observable criteria; diagnosis and regression for defects) and chat plan (files, interfaces, tasks, acceptance checks). Stop for approval, then execute/finish normally without artifact files. |
 | Full | New capabilities/components/interfaces, persistence, security, concurrency, or external effects. All phases with written artifacts and normal approval gates. |
 
 Use plan's shaping rules for chat plans too. When uncertain, recommend a weight
@@ -72,8 +72,8 @@ layout at any weight. Use the named slug or match existing work. Select first:
 
 | Condition | Phase |
 |---|---|
-| Design absent, incomplete, stale, or question-incomplete | design |
-| Design question-complete and Approved; current plan absent | plan |
+| Design absent, incomplete, stale, or question-incomplete | design (a Draft plan may exist; it stays Draft) |
+| Design question-complete and Approved; current plan absent or Draft | plan |
 | Approved/Active plan has unfinished tasks or failing checks | execute |
 | All tasks done and verified; plan Active | finish |
 

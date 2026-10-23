@@ -11,6 +11,15 @@ changes can argue against the original reasoning instead of rediscovering it.
   "the ceremony scales; the approval gate never does").
 - Plans written for a zero-context implementer: exact files, signatures, commands,
   expected output; "no placeholders" as a plan failure class.
+- Brainstorming's design reader: a design is "a plain document a talented builder
+  in the domain could plan from", with an explicit "what's left to the builder"
+  section. Checksum's design is written for the user and stays behavior-level:
+  goal, scope, public commitments, edge cases, acceptance scenarios in
+  given/when/then form, and a `Deferred to the plan` section. File paths,
+  signatures, test names, and commands belong to the plan (`Implementation
+  Context`, `Decisions`, `Criterion Map`). Design criteria carry stable SC IDs so
+  plan checks, the finish matrix, and adversarial review trace to them without the
+  design naming any command.
 - Verification-before-completion: no claims without fresh evidence; the gate
   function (identify → run → read → then claim).
 - Finish as a menu where integration is the human's decision; discard only on an
@@ -78,6 +87,10 @@ changes can argue against the original reasoning instead of rediscovering it.
   (`plan | commit | pr`) — so multiple agents can coordinate through the filesystem
   and tasks can ship as task-scoped commits or stacked PRs.
 - Configuration layering (user-global then project) and template overrides.
+- The spec template's section skeleton (goal, success, scope, current context,
+  constraints, approaches, design). Checksum keeps success criteria free of proving
+  commands and replaces `Verification Strategy` with `Acceptance Scenarios`, so the
+  design states product-level targets and the plan owns test mechanics.
 - Proportionality: config/docs/generated files get the narrowest direct validator,
   not invented unit tests.
 - Return-to-earlier-phase on stale artifacts rather than improvising forward.

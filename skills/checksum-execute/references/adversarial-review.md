@@ -65,7 +65,7 @@ Consume supplied values. Do not reload preferences or restore defaults.
 is deep, also paste the deep-mode checks>
 
 Work the selected checklist. Report:
-- BLOCKER: wrong behavior, unmet design criterion, dishonest test/evidence
+- BLOCKER: wrong behavior, unmet design scenario, dishonest test/evidence
 - SHOULD-FIX: real problems, deferrable only with explicit user approval
 - NIT: style and polish
 Cite file:line per finding. For empty categories, state what you checked.
@@ -78,24 +78,29 @@ and Hygiene. `deep` adds Deep mode. Supply the **actual selected checklist** in 
 prompt, not just its name or this document's path.
 
 **Conformance**
-1. Locate implementation of every design success criterion.
+1. Locate implementation of every design acceptance scenario (by SC ID) and confirm
+   the plan's Criterion Map check actually exercises that scenario, not a proxy.
 2. Locate handling of every edge case. Missing handling is a blocker.
 3. Match interfaces to the plan's later tasks/callers.
 4. Check global constraints across the full diff.
+5. Check the design's `Commitments` are honored exactly and nothing under
+   `Scope: Out` was built. Behavior the design does not describe, even if better,
+   is a blocker: it returns to design for re-approval, not to the reviewer's
+   judgment.
 
 **Scope**
-5. Reject unrequested features, speculative abstractions, and unrelated refactors.
-6. Exclude unrelated/pre-existing user changes.
+6. Reject unrequested features, speculative abstractions, and unrelated refactors.
+7. Exclude unrelated/pre-existing user changes.
 
 **Honesty**
-7. Tests assert real behavior, not expectations from running code under test or mock outcomes.
+8. Tests assert real behavior, not expectations from running code under test or mock outcomes.
    No weakened/deleted assertions relative to plan checks.
-8. Checked boxes correspond to existing, passing checks.
+9. Checked boxes correspond to existing, passing checks.
 
 **Hygiene**
-9. No placeholders, TODOs, commented-out code, or debug output.
-10. No secrets, credentials, or local paths.
-11. Handle errors per design, never swallow them.
+10. No placeholders, TODOs, commented-out code, or debug output.
+11. No secrets, credentials, or local paths.
+12. Handle errors per design, never swallow them.
 
 **Deep mode:** map every design edge case to a named test. Read each new test line
 by line: "what production bug would this fail to catch?"
