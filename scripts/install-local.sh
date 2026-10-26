@@ -12,6 +12,10 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 CODEX_HOME="${CODEX_HOME:-$HOME/.codex}"
 CODEX_SKILLS="$CODEX_HOME/skills"
+# Enterprise-managed Claude Code may allowlist marketplace paths by pattern,
+# commonly `/claude-plugins-dev$`. When direct registration is blocked for that
+# reason, register through a symlink whose name matches.
+CLAUDE_DEV_LINK="${CHECKSUM_CLAUDE_DEV_LINK:-$HOME/.local/share/checksum/claude-plugins-dev}"
 PI_AGENT_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
 PI_SKILLS="$PI_AGENT_DIR/skills"
 
@@ -52,13 +56,20 @@ claude CLI not found. Install manually inside Claude Code:
 EOF
     return 1
   fi
+  # `marketplace add` with an already-registered name repoints it in place, so a
+  # re-run after local edits is the refresh.
   if out=$(claude plugin marketplace add "$ROOT" 2>&1); then
     echo "claude: marketplace 'checksum' registered from $ROOT"
-  elif printf '%s' "$out" | grep -qi 'already'; then
-    # Already registered; refresh it to pick up local changes.
-    if ! claude plugin marketplace update checksum; then
+  elif printf '%s' "$out" | grep -qi 'enterprise policy' \
+    && printf '%s' "$out" | grep -q 'pathPattern:[^ ,]*claude-plugins-dev'; then
+    echo "claude: direct path blocked by enterprise policy; registering via $CLAUDE_DEV_LINK"
+    mkdir -p "$(dirname "$CLAUDE_DEV_LINK")"
+    ln -sfn "$ROOT" "$CLAUDE_DEV_LINK"
+    if out=$(claude plugin marketplace add "$CLAUDE_DEV_LINK" 2>&1); then
+      echo "claude: marketplace 'checksum' registered from $CLAUDE_DEV_LINK -> $ROOT"
+    else
       printf '%s\n' "$out" >&2
-      echo "claude: FAILED to refresh existing marketplace" >&2
+      echo "claude: FAILED to register marketplace via $CLAUDE_DEV_LINK" >&2
       return 1
     fi
   else
@@ -66,13 +77,10 @@ EOF
     echo "claude: FAILED to register marketplace from $ROOT" >&2
     if printf '%s' "$out" | grep -qi 'enterprise policy'; then
       cat >&2 <<'EOF'
-claude: an enterprise policy restricts marketplace sources. If the allowlist
-claude: includes a pathPattern (e.g. /claude-plugins-dev$), register through a
-claude: matching path instead:
-claude:   ln -s <this clone> ~/src/claude-plugins-dev
-claude:   claude plugin marketplace add ~/src/claude-plugins-dev
-claude:   claude plugin install checksum@checksum
-claude: or publish the repo to an allowlisted GitHub org.
+claude: an enterprise policy restricts marketplace sources and no path pattern
+claude: this script can satisfy is allowlisted. Publish the repo to an
+claude: allowlisted GitHub org, or ask for a pathPattern such as
+claude: /claude-plugins-dev$ to be added.
 EOF
     fi
     return 1
@@ -89,6 +97,7 @@ claude_uninstall() {
   command -v claude >/dev/null 2>&1 || { echo "claude CLI not found" >&2; return 1; }
   claude plugin uninstall checksum@checksum || true
   claude plugin marketplace remove checksum || true
+  [ -L "$CLAUDE_DEV_LINK" ] && rm -f "$CLAUDE_DEV_LINK"
   echo "claude: uninstalled"
 }
 

@@ -66,10 +66,11 @@ reverses any selected host install. To use goals during execution, enable them o
 package-manager installs; use `pi remove` for those.
 
 > **Enterprise-managed Claude Code:** managed policies can restrict marketplace
-> sources to an allowlist. If registration fails with a policy error, register the
-> clone through an allowed `pathPattern` (e.g. symlink it to a directory named
-> `claude-plugins-dev`) or publish to an allowlisted GitHub org — the script prints
-> the specific hint when it hits this.
+> sources to an allowlist. When the policy allows a `pathPattern` ending in
+> `claude-plugins-dev`, the script registers the clone through a symlink at
+> `~/.local/share/checksum/claude-plugins-dev` (override with
+> `CHECKSUM_CLAUDE_DEV_LINK`) and the install stays live. If no usable pattern is
+> allowlisted, publish to an allowlisted GitHub org; the script says which case it hit.
 
 ### Claude Code, from GitHub
 
