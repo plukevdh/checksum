@@ -12,6 +12,12 @@ Full-weight work uses one directory:
   tasks/NN-<task-slug>.md  one file per task, tracked via frontmatter
 ```
 
+When the design's `Delivery Shape` names more than one plan, each plan gets its
+own subdirectory, `plans/<plan-slug>/plan.md` with its own `tasks/`, in place of
+the single `plan.md`. Phase selection treats each plan independently; the design is
+shared. A plan living in another repository is written in that repository's
+`<artifacts dir>` under the same date and slug, with `**Design:**` linking back.
+
 `<artifacts dir>` is `effective["general.artifacts-dir"]`, resolved by the
 [preferences contract](preferences.md#resolve-once-consume-everywhere).
 

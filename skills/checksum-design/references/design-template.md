@@ -4,23 +4,23 @@
 **Status:** Draft
 **Slug:** `<slug>`
 
-> Written for the person who wants this change. It records what will be built, why,
-> and how anyone will know it is done. It stays true if the implementer makes
-> different engineering choices. Files, internal names, current code structure, and
-> commands live in the plan and its task files, not here.
+[Optional: one line linking prior documents this design builds on.]
 
 ## Goal
 
 [The user-visible or system result, in one or two sentences.]
 
-## Success Criteria
+## Success Scenarios
 
-[Each criterion is an outcome the user or system can observe, stated in the user's
-terms, with a stable ID. No commands, tests, or file paths: the plan decides how
-each is proven and cites the ID.]
+[What "it works" looks like, as scenarios a reader can picture. Each has a stable
+ID. Write the situation, what happens, and what the observer then sees, in the
+user's terms. Include failure-side scenarios. No test names, commands, routes, or
+file paths: the plan decides how each scenario is exercised and cites the ID.]
 
-- **SC1** — [Who or what observes it] sees [behavior] when [situation].
-- **SC2** — …
+- **SC1 — [Short name].** Given [situation], when [action or event], then [what the
+  observer sees].
+- **SC2 — [Short name, failure side].** Given [bad input / outage / partial
+  failure], when […], then [what the observer sees].
 
 ## Scope
 
@@ -32,8 +32,7 @@ each is proven and cites the ID.]
 
 ## Current State
 
-[What the system does today in this area, described by behavior and component. No
-file paths or line numbers; those belong in the plan.]
+[What the system does today in this area, described by behavior and component.]
 
 ## Diagnosis (defects only)
 
@@ -57,33 +56,35 @@ non-defects.]
 
 [The decisive reason. Keep it short but keep it — future you will ask.]
 
-## Design
+## Architecture
 
-[Components by responsibility, how they interact, and how data moves between them.
-Name things by role, not by file or class. Diagrams welcome where they beat prose.]
+[The shape of the solution: which systems or components take part, what each is
+responsible for, and how information moves between them. Name components by
+role or by system, not by file, class, or function. A diagram where it beats
+prose.]
 
-### Commitments
+### What changes
 
-[Contracts visible from outside this change that the user is approving and that
-would be costly to reverse: public interfaces, persisted formats, configuration
-keys, compatibility promises. Use exact names only where the name itself is the
-contract (a CLI flag, a public endpoint, a config key). Internal signatures and
-types are decided in the plan.]
+[Per system or component: what it does after this change that it does not do
+today, stated as responsibility and behavior.]
 
-### Edge cases and failure behavior
+### Key flows
 
-[Malformed input, empty states, concurrency, partial failure, resource limits — what
-the observer sees in each. Whatever is missing here will be missing from the code.]
+[The main sequences, each as a short narrative of what happens in order. Keep
+them at the level of "A asks B for X; B records Y and tells C".]
 
-## Acceptance Scenarios
+## External Contracts
 
-[What "it works" looks like, per SC ID, in product terms: the situation, what the
-observer does or what occurs, and what they then see. Include the failure-side
-scenarios from the edge cases. This is the target the plan's checks must hit; how it
-is exercised (which tests, which commands, which setup) is the plan's decision.]
+[What other systems or users see and the user is approving: interfaces between
+systems, messages, persisted shapes other systems read, public request/response
+fields, configuration a user sets, compatibility promises. Exact names, because
+the name is the contract.]
 
-- **SC1** — Given [situation], when [action or event], then [observed result].
-- **SC1 (failure)** — Given [bad input / partial failure], then [observed result].
+## Edge Cases and Failure Behavior
+
+[Malformed input, empty states, concurrency, partial failure, resource limits —
+what the observer sees in each. Whatever is missing here will be missing from
+the code. Promote the important ones to failure-side success scenarios.]
 
 ## Resolved Questions & Assumptions
 
@@ -96,11 +97,14 @@ the design Draft/Blocked and prevents planning.]
 - **Assumption:** [Bounded non-material assumption.] **Evidence:**
   [Why it is safe to decide.] **Impact if false:** [What changes or blocks.]
 
+## Delivery Shape
+
+[How the work splits into plans when it spans more than one repository or
+independently shippable unit: one line per plan with what it covers and what it
+depends on. Omit for a single plan.]
+
 ## Deferred to the plan
 
-[Choices this design deliberately leaves to the planner, each with any constraint
-on it. A few lines, not an appendix: exploration findings (files, structure,
-existing interfaces) are re-derived and recorded in the plan's Implementation
-Context and task files. The user is not asked to approve this section.]
+[Choices this design deliberately leaves open, each with any constraint on it.]
 
 - [Deferred choice] — [constraint, or "none"]

@@ -14,7 +14,7 @@ changes can argue against the original reasoning instead of rediscovering it.
 - Brainstorming's design reader: a design is "a plain document a talented builder
   in the domain could plan from", with an explicit "what's left to the builder"
   section. Checksum's design is written for the user and stays behavior-level:
-  goal, scope, public commitments, edge cases, acceptance scenarios in
+  goal, scope, architecture, external contracts, edge cases, success scenarios in
   given/when/then form, and a `Deferred to the plan` section. File paths,
   signatures, test names, and commands belong to the plan (`Implementation
   Context`, `Decisions`, `Criterion Map`). Design criteria carry stable SC IDs so
@@ -88,8 +88,8 @@ changes can argue against the original reasoning instead of rediscovering it.
   and tasks can ship as task-scoped commits or stacked PRs.
 - Configuration layering (user-global then project) and template overrides.
 - The spec template's section skeleton (goal, success, scope, current context,
-  constraints, approaches, design). Checksum keeps success criteria free of proving
-  commands and replaces `Verification Strategy` with `Acceptance Scenarios`, so the
+  constraints, approaches, design). Checksum keeps success scenarios free of proving
+  commands and folds `Success` and `Verification Strategy` into `Success Scenarios`, so the
   design states product-level targets and the plan owns test mechanics.
 - Proportionality: config/docs/generated files get the narrowest direct validator,
   not invented unit tests.

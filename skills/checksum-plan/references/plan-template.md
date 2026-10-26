@@ -31,7 +31,7 @@ scope answers do not go here; they revise the design.]
 
 ## Criterion Map
 
-[Translates each design acceptance scenario into executable proof. The design says
+[Translates each design success scenario into executable proof. The design says
 what the observer sees; this table says which test, command, or manual check
 exercises it and what result counts. Failure-side scenarios get their own rows.]
 

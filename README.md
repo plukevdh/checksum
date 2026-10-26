@@ -151,7 +151,7 @@ implementation.
 
 | Phase | Output (full weight) | Gate |
 |---|---|---|
-| design | `docs/checksum/YYYY-MM-DD-<slug>/design.md` — goal, scope, commitments, acceptance scenarios in product terms | you approve the design |
+| design | `docs/checksum/YYYY-MM-DD-<slug>/design.md` — goal, success scenarios, architecture, external contracts, edge cases | you approve the design |
 | plan | `.../plan.md` — implementation context, decisions, criterion map, tasks with exact acceptance checks | you approve the plan |
 | execute | implementation task by task, evidence per task, adversarial review per delivery unit | agent stops on blockers |
 | finish | loud completeness scan + fresh verification + condensed record + cleanup | **you review locally before any commit/push/PR/worktree cleanup** |

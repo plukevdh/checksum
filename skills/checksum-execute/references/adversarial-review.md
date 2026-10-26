@@ -78,12 +78,12 @@ and Hygiene. `deep` adds Deep mode. Supply the **actual selected checklist** in 
 prompt, not just its name or this document's path.
 
 **Conformance**
-1. Locate implementation of every design acceptance scenario (by SC ID) and confirm
+1. Locate implementation of every design success scenario (by SC ID) and confirm
    the plan's Criterion Map check actually exercises that scenario, not a proxy.
 2. Locate handling of every edge case. Missing handling is a blocker.
 3. Match interfaces to the plan's later tasks/callers.
 4. Check global constraints across the full diff.
-5. Check the design's `Commitments` are honored exactly and nothing under
+5. Check the design's `External Contracts` are honored exactly and nothing under
    `Scope: Out` was built. Behavior the design does not describe, even if better,
    is a blocker: it returns to design for re-approval, not to the reviewer's
    judgment.

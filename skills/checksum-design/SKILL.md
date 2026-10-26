@@ -5,11 +5,16 @@ description: Write or revise a checksum design. Use when the checksum router sel
 
 # Checksum: Design
 
-The design is written **for the user**: it records what will be built, why, the
-boundaries, and the observable behaviors that define done. Approving it means
-"build that thing." It must stay true if the implementer makes different
-engineering choices. Files, line numbers, internal names and signatures, and
-exact commands belong to the plan, whose reader is the implementer.
+The design is written **for the user**: it shows the architecture of the feature,
+what changes in each system, the contracts those changes expose to the outside
+world, and the scenarios that define done. Approving it means "build that thing."
+It must stay true if the implementer makes different engineering choices. Files,
+line numbers, internal names and signatures, schedules, tooling steps, and exact
+commands belong to the plan, whose reader is the implementer.
+
+This split is the workflow's knowledge, not the reader's. The design never
+describes its own role, altitude, or relationship to the plan; it reads as a
+design, not as a document about being one.
 
 Consume relevant effective values, sources, and binding general/design prose under
 the [shared preference contract](../checksum/references/preferences.md#resolve-once-consume-everywhere),
@@ -24,6 +29,11 @@ Require a slug and completed router entry gates. Otherwise run the router first.
   does and allows; only the findings' expression changes level. Behavior, existing
   commitments, and constraints you learn go in the design; the paths, structures,
   and interfaces you learned them from go in the plan.
+- When a prior design document already exists for this change (a discovery doc,
+  an RFC, a one-pager), `design.md` is still the design: it distills that prior
+  work into the template, links it once as a source, and carries its decisions
+  forward. Never treat the prior document as the design and `design.md` as its
+  implementation annex.
 - Bugs require the [diagnosis contract](../checksum-debug/references/diagnosis.md)
   unless causal evidence already confirms the cause. Require observed/expected
   behavior, reproduction or exact blocker, causal evidence, and regression condition.
@@ -38,7 +48,9 @@ Require a slug and completed router entry gates. Otherwise run the router first.
   implementer. Use judgment only for non-consequential details. Pure
   implementation choices are the plan's to make; note them under
   `Deferred to the plan` instead of asking.
-- Decompose independent subsystems first: one design per independently shippable piece.
+- Decompose independent features first: one design per feature. A feature that
+  spans several repositories keeps one design (the architecture is the point) and
+  declares one plan per repository under `Delivery Shape`.
 
 ## Propose approaches
 
@@ -55,13 +67,15 @@ user paths from the repository root. If an override is unreadable, stop and ask 
 a corrected path or explicit permission to use the built-in. Never silently fall back.
 All templates must retain:
 
-- **Observable success criteria with stable IDs** (`SC1`, `SC2`, …): the outcome an
-  observer sees, in the user's terms. Downstream phases cite the ID; the design
-  never names the test or command.
+- **Success scenarios with stable IDs** (`SC1`, `SC2`, …): given/when/then in the
+  user's terms, including failure-side scenarios. A reader should picture each
+  one. Downstream phases cite the ID; the design never names the test, command,
+  or route that proves it.
+- **Architecture:** components by role, what changes in each, and the key flows.
+- **External contracts:** only what other systems or users see. Exact names are
+  right here because the name is the contract.
 - **Edge cases/failure behavior:** enumerate malformed input, empty states,
   concurrency, partial failures, and other applicable cases.
-- **Acceptance scenarios:** per SC ID, given/when/then in product terms, including
-  failure-side scenarios. These are the targets the plan's checks must hit.
 - **Explicit out-of-scope boundaries.**
 - **Deferred to the plan:** choices the design leaves open, with constraints.
 
@@ -75,13 +89,24 @@ way is never Approved before the design is.
 
 Re-read and correct placeholders, TBDs, vagueness, contradictions, and assumptions
 inconsistent with the repository. Ask about ambiguous requirements and record answers.
-Propose decomposition if scope exceeds one plan.
+Propose decomposition into separate designs if the scope holds more than one
+feature; use `Delivery Shape` when one feature needs more than one plan.
 
 Apply the level test to every sentence: if it would have to change because the
 implementer chose a different file layout, module split, internal name, or idiom
 while delivering the same observable behavior, delete it. File paths, line numbers,
-internal signatures, test names, and `Run:` commands fail the test; public
-contracts, exact constraint values, and observable behavior pass it.
+internal table and column lists, internal signatures, cron schedules, tooling
+steps, test names, and `Run:` commands fail the test; contracts between systems,
+exact constraint values, and observable behavior pass it.
+
+Then remove process commentary: any sentence about what this document is, which
+phase reads it, what belongs elsewhere, or how the workflow proceeds. The template
+placeholders describe sections to you; none of their wording survives into the
+finished design.
+
+For a change spanning several repositories or independently shippable units, fill
+`Delivery Shape` instead of inventing a section; it tells the plan phase how many
+plans to write under this slug.
 
 Unanswered consequential questions keep status Draft/Blocked and prohibit planning,
 even with approval. Record bounded non-material assumptions as decisions with

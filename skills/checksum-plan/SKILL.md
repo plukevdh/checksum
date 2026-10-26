@@ -46,7 +46,7 @@ scaffolding, or unrelated refactors.
 ## Acceptance checks are the heart of each task
 
 Write every task's checks **before implementation**, deriving them from the design's
-acceptance scenarios and edge cases. The design states scenarios in product terms;
+success scenarios and edge cases. The design states scenarios in product terms;
 this phase decides how each is exercised (test level, command, setup) and what
 result counts. Each check cites the scenario it proves and gives an exact command
 and expected result. Fill the plan's `Criterion Map` so every scenario, including
@@ -77,6 +77,10 @@ A bare link is incomplete. Active containment must not deadlock finalize.
 Under `<artifacts dir>/YYYY-MM-DD-<slug>/`, write:
 
 - `plan.md`: status, goal, global constraints, completion condition, task index.
+  When the design's `Delivery Shape` names several plans, write one per entry
+  using the [lifecycle's multi-plan layout](../checksum/references/lifecycle.md#artifact-layout),
+  each covering only its unit and citing the design's external contracts as the
+  interface to the others. Approve each plan on its own.
   First read `effective["plan.template"]`. The contract resolves the
   [built-in default](references/plan-template.md) from the skills-library root and
   user paths from the repository root. Unreadable override: stop and ask for a

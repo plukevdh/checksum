@@ -36,7 +36,7 @@ set that owns removal. Omit when none.]
 **Failure behavior:** [What this component does on bad input / partial failure,
 from the design's edge-case section.]
 
-**Acceptance checks** (derived from the design's acceptance scenarios and edge cases,
+**Acceptance checks** (derived from the design's success scenarios and edge cases,
 written before implementation; each cites the scenario it proves):
 
 ```
