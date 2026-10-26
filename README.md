@@ -208,10 +208,10 @@ After checksum itself changes (a reload, reinstall, or template edit), rewrite a
 existing design or plan under the new rules to see the difference: invoke
 `checksum-rewrite` (`/checksum:checksum-rewrite`, `$checksum-rewrite`, or
 `/skill:checksum-rewrite`) with the artifact. It reads the installed skill and
-template fresh from disk, carries every recorded decision over unchanged, writes a
-`*.rewrite.md` sibling as Draft, reports what moved and what the new template
-asks that the old artifact never answered, and offers to replace, keep both, or
-discard. It never re-decides and never approves.
+template fresh from disk, carries every recorded decision over unchanged,
+overwrites the artifact in place as Draft, and reports what moved and what the new
+template asks that the old artifact never answered. It never re-decides and never
+approves.
 
 ## Make it yours
 

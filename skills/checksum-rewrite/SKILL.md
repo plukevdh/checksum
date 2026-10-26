@@ -8,7 +8,7 @@ description: Rewrite an existing checksum design or plan against the currently i
 Regenerate one existing artifact under the current rules **without re-deciding
 anything**. The existing artifact and the context it links are the source of every
 decision; the current skill and template are the source of every structural rule.
-The output goes next to the original so the two can be diffed.
+The rewrite replaces the artifact in place; the chat report is the comparison.
 
 ## Load the current rules from disk
 
@@ -59,10 +59,10 @@ rules require code-level accuracy.
 
 ## Write and report
 
-Write to a sibling path, never over the original:
-`design.md` → `design.rewrite.md`; `plan.md` → `plan.rewrite.md`;
-`tasks/NN-<slug>.md` → `tasks.rewrite/NN-<slug>.md`. A later rewrite of the same
-artifact overwrites the sibling.
+Overwrite the artifact in place: `design.md`, `plan.md`, and each task file under
+`tasks/`. Create no sibling or backup copies. Where the artifact directory is
+under version control, the prior edition remains recoverable through it; where it
+is not, say so in the report before writing and proceed only on confirmation.
 
 Report in chat:
 
@@ -71,9 +71,5 @@ Report in chat:
 3. **Displaced**: content excluded by the current rules, each with its destination.
 4. **Needs answer**: every `[needs answer]` marker, in document order.
 5. Assumptions made for non-consequential gaps.
-6. The diff command for the pair (for example
-   `git diff --no-index design.md design.rewrite.md`).
 
-Then offer exactly these and wait: **replace** the original with the rewrite
-(sibling removed), **keep both**, or **discard** the rewrite. Replacing never
-changes status to Approved and never commits; the router's artifact rules apply.
+The artifact is Draft and uncommitted; the router's artifact rules apply.
