@@ -26,6 +26,10 @@ delivery ledger and retained paths, even for a Complete plan. Resolve current
 preferences and obtain scope approval; do not restart implementation. Changed code
 uses the normal flow.
 
+A request to rewrite, regenerate, or re-template an existing design or plan under
+the current checksum rules goes to `checksum-rewrite`, not to the design or plan
+phase. It changes form, never decisions, and returns a Draft for comparison.
+
 ## Step 2: Diagnose before classifying a fix
 
 For defects, failed checks, regressions, or unexpected behavior:

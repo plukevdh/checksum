@@ -105,7 +105,7 @@ does not attempt to invoke an unsupported `/goal`. If your Pi setup exposes a
 subagent/dispatch tool, Checksum adapts to the capability actually present.
 
 Verify installation in Pi with `/skill:checksum` (or `/skill:checksum-debug`) and
-confirm Pi loads the six skills. Use `/reload` after manual skill changes.
+confirm Pi loads the seven skills. Use `/reload` after manual skill changes.
 
 ### Codex, step by step
 
@@ -129,7 +129,7 @@ codex features enable goals          # /goal - autonomous runs against the plan'
 codex features enable multi_agent    # optional: spawn_agent - flips execution to subagent-per-task
 ```
 
-Verify inside Codex with `/skills` (all six `checksum*` skills should list) and
+Verify inside Codex with `/skills` (all seven `checksum*` skills should list) and
 start with `$checksum <what you want to build>`. Cross-model review additionally
 wants the `claude` CLI installed and authenticated so Codex can dispatch reviews to
 it; without it, review falls back to a clean-context subagent.
@@ -203,6 +203,15 @@ chat instead of files. Artifact files are never committed unless you ask.
 
 Resume any time with "resume checksum" — phase selection is driven by the artifacts
 and their status lines, or the durable delivery/cleanup record after publication.
+
+After checksum itself changes (a reload, reinstall, or template edit), rewrite an
+existing design or plan under the new rules to see the difference: invoke
+`checksum-rewrite` (`/checksum:checksum-rewrite`, `$checksum-rewrite`, or
+`/skill:checksum-rewrite`) with the artifact. It reads the installed skill and
+template fresh from disk, carries every recorded decision over unchanged, writes a
+`*.rewrite.md` sibling as Draft, reports what moved and what the new template
+asks that the old artifact never answered, and offers to replace, keep both, or
+discard. It never re-decides and never approves.
 
 ## Make it yours
 
@@ -303,6 +312,7 @@ skills/
   checksum-plan/       plan phase + template
   checksum-execute/    execute phase + testing policy, goals, delegation refs
   checksum-finish/     finish phase + verification, adversarial review refs
+  checksum-rewrite/    regenerate an existing design/plan under current rules for comparison
 .claude-plugin/        Claude Code manifest + marketplace
 .codex-plugin/         Codex manifest
 .agents/plugins/       Codex repo marketplace
