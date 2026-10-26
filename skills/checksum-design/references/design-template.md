@@ -99,9 +99,19 @@ the design Draft/Blocked and prevents planning.]
 
 ## Delivery Shape
 
-[How the work splits into plans when it spans more than one repository or
-independently shippable unit: one line per plan with what it covers and what it
-depends on. Omit for a single plan.]
+[For a feature that touches more than one repository: the orchestration, held
+here once. Per repository, what it owns in this feature and which external
+contracts it provides or consumes. Then the order of delivery and why, what can
+proceed in parallel against the contracts alone, and which success scenarios can
+only be observed once more than one repository has shipped. Omit for a single
+repository.]
+
+| Repository | Owns | Provides | Consumes | After |
+|---|---|---|---|---|
+| [repo] | [responsibility] | [contract] | [contract] | [repo or —] |
+
+- **Order:** [sequence and reason]
+- **Cross-repository scenarios:** [SC IDs observable only after … have shipped]
 
 ## Deferred to the plan
 

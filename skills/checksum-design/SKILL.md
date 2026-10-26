@@ -49,8 +49,9 @@ Require a slug and completed router entry gates. Otherwise run the router first.
   implementation choices are the plan's to make; note them under
   `Deferred to the plan` instead of asking.
 - Decompose independent features first: one design per feature. A feature that
-  spans several repositories keeps one design (the architecture is the point) and
-  declares one plan per repository under `Delivery Shape`.
+  spans several repositories keeps **one design**, written in the repository that
+  owns the entry point; it is the single place the orchestration lives. Each
+  touched repository then gets its own plan, housed in that repository.
 
 ## Propose approaches
 
@@ -104,9 +105,10 @@ phase reads it, what belongs elsewhere, or how the workflow proceeds. The templa
 placeholders describe sections to you; none of their wording survives into the
 finished design.
 
-For a change spanning several repositories or independently shippable units, fill
-`Delivery Shape` instead of inventing a section; it tells the plan phase how many
-plans to write under this slug.
+For a change spanning several repositories, fill `Delivery Shape`: per repository
+what it owns, provides, consumes, and follows; the delivery order; and which
+scenarios are observable only after more than one repository ships. The plan phase
+in each repository reads its row and nothing else about the others.
 
 Unanswered consequential questions keep status Draft/Blocked and prohibit planning,
 even with approval. Record bounded non-material assumptions as decisions with

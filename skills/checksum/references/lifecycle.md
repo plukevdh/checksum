@@ -12,11 +12,14 @@ Full-weight work uses one directory:
   tasks/NN-<task-slug>.md  one file per task, tracked via frontmatter
 ```
 
-When the design's `Delivery Shape` names more than one plan, each plan gets its
-own subdirectory, `plans/<plan-slug>/plan.md` with its own `tasks/`, in place of
-the single `plan.md`. Phase selection treats each plan independently; the design is
-shared. A plan living in another repository is written in that repository's
-`<artifacts dir>` under the same date and slug, with `**Design:**` linking back.
+A feature that touches more than one repository has **one design and one plan per
+repository**. The design lives in the repository that owns the entry point and
+holds the orchestration in `Delivery Shape`. Each other repository gets
+`<its artifacts dir>/YYYY-MM-DD-<slug>/plan.md` and `tasks/`, same date and slug,
+no copy of the design; its `**Design:**` line links to the owning repository's
+`design.md`. Phase selection runs per repository against the plan found there;
+the design is read from the link. A repository with no plan under the slug is at
+the plan phase once the design is Approved.
 
 `<artifacts dir>` is `effective["general.artifacts-dir"]`, resolved by the
 [preferences contract](preferences.md#resolve-once-consume-everywhere).

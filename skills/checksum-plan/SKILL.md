@@ -77,10 +77,15 @@ A bare link is incomplete. Active containment must not deadlock finalize.
 Under `<artifacts dir>/YYYY-MM-DD-<slug>/`, write:
 
 - `plan.md`: status, goal, global constraints, completion condition, task index.
-  When the design's `Delivery Shape` names several plans, write one per entry
-  using the [lifecycle's multi-plan layout](../checksum/references/lifecycle.md#artifact-layout),
-  each covering only its unit and citing the design's external contracts as the
-  interface to the others. Approve each plan on its own.
+  When the design has a `Delivery Shape`, this plan covers **one repository**: the
+  one this checkout is. It takes its scope from that repository's row, treats the
+  design's external contracts as fixed interfaces to the other repositories, and
+  is approved on its own. Plans for the other repositories are written in those
+  repositories under the
+  [same slug](../checksum/references/lifecycle.md#artifact-layout). Cross-repository
+  scenarios enter this plan's Criterion Map only where this repository's part can
+  be proven in isolation (contract tests, recorded fixtures); the rest is proven
+  at the design's named integration point.
   First read `effective["plan.template"]`. The contract resolves the
   [built-in default](references/plan-template.md) from the skills-library root and
   user paths from the repository root. Unreadable override: stop and ask for a

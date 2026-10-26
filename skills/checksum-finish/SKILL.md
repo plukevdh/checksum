@@ -122,7 +122,11 @@ Run every **Full Verification** command after the final code change on the integ
 tree: stack tip/integration branch, never mid-stack. Read complete output/exit status
 under [verification rules](references/verification.md).
 Matrix: every design scenario → implementation → fresh command/result, commands
-taken from the plan's Criterion Map.
+taken from the plan's Criterion Map. Under a `Delivery Shape`, this plan's matrix
+covers its repository's rows; a cross-repository scenario is listed as
+"proven at <integration point>" with this repository's contract evidence, not
+claimed. The last repository's finalize runs the cross-repository scenarios
+against the integrated whole.
 Apply risk-record verification. Required failures keep the plan Active: report and
 return to execute, not user review.
 
