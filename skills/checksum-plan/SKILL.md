@@ -108,7 +108,7 @@ contracts (assertions, schemas, config, public signatures). Describe other work 
 outcome/constraint. No TBDs, "add error handling", "similar to Task 2", missing names,
 or checks without commands/results.
 
-Copy design global constraints **verbatim**. Every task inherits them.
+Copy the design's `Constraints` **verbatim** as Global Constraints. Every task inherits them.
 Include a **Completion Condition** that a goal evaluator can judge from terminal
 output alone.
 

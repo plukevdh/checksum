@@ -1,4 +1,4 @@
-# [Change Name] Design
+# [Change Name]
 
 **Date:** YYYY-MM-DD
 **Status:** Draft
@@ -6,96 +6,107 @@
 
 [Optional: one line linking prior documents this design builds on.]
 
-## Goal
+## Summary
 
-[The user-visible or system result, in one or two sentences.]
+[One paragraph: what is being built and what it does for whom.]
 
-## Success Scenarios
+## Motivation
 
-[What "it works" looks like, as scenarios a reader can picture. Each has a stable
-ID. Write the situation, what happens, and what the observer then sees, in the
-user's terms. Include failure-side scenarios. No test names, commands, routes, or
-file paths: the plan decides how each scenario is exercised and cites the ID.]
+[The problem, who has it, and what happens today because of it. What success
+looks like in the user's terms. For a defect: observed vs. expected behavior,
+reproduction or its exact blocker, causal evidence, confidence, fix boundary, and
+regression condition, including any `### Residual risk`, `### Reproduction
+exception`, and `### Containment` from the diagnosis contract.]
+
+**Non-goals:**
+- [What this deliberately does not do, with a word on why.]
+
+## Guide-level explanation
+
+[Explain the change as if it already shipped, to someone who will use it, operate
+it, or build on it. What they can now do, what they see, what they no longer have
+to do. Introduce any new named concept here, by example. No mechanisms, no
+component names. A reader who stops at the end of this section knows what is being
+built.]
+
+### Success Scenarios
+
+[The concrete examples that define done. Each has a stable ID and reads as a
+scenario: the situation, what happens, what the observer then sees. Include
+failure-side scenarios. No test names, commands, routes, or file paths.]
 
 - **SC1 — [Short name].** Given [situation], when [action or event], then [what the
   observer sees].
 - **SC2 — [Short name, failure side].** Given [bad input / outage / partial
   failure], when […], then [what the observer sees].
 
-## Scope
+## Reference-level explanation
 
-**In:**
-- [Required behavior]
+[The technical design, in enough detail that its interaction with existing
+behavior is clear and the plan can be written from it. Return to the scenarios
+above and show how the design makes them happen.]
 
-**Out:**
-- [Explicit exclusion, with a word on why]
+### Architecture
 
-## Current State
+[Which systems or components take part, what each is responsible for after this
+change, and how information moves between them. Name components by role or by
+system, not by file, class, or function. A diagram where it beats prose. The main
+flows as short narratives: "A asks B for X; B records Y and tells C".]
 
-[What the system does today in this area, described by behavior and component.]
+### External Contracts
 
-## Diagnosis (defects only)
+[What other systems or users see: interfaces between systems, messages,
+persisted shapes other systems read, public request/response fields,
+configuration a user sets, compatibility promises. Exact names, because the name
+is the contract.]
 
-[Observed vs. expected behavior, reproduction or its exact blocker, causal
-evidence, confidence, fix boundary, and regression condition. When applicable,
-include the checksum-debug contract's complete `### Residual risk`,
-`### Reproduction exception`, and `### Containment` sections. Omit for
-non-defects.]
-
-## Constraints
-
-- [Compatibility, dependency, platform, performance, and delivery limits — exact values.]
-
-## Approaches Considered
-
-### Chosen: [Approach]
-
-[Why this is the smallest correct approach.]
-
-### Rejected: [Alternative]
-
-[The decisive reason. Keep it short but keep it — future you will ask.]
-
-## Architecture
-
-[The shape of the solution: which systems or components take part, what each is
-responsible for, and how information moves between them. Name components by
-role or by system, not by file, class, or function. A diagram where it beats
-prose.]
-
-### What changes
-
-[Per system or component: what it does after this change that it does not do
-today, stated as responsibility and behavior.]
-
-### Key flows
-
-[The main sequences, each as a short narrative of what happens in order. Keep
-them at the level of "A asks B for X; B records Y and tells C".]
-
-## External Contracts
-
-[What other systems or users see and the user is approving: interfaces between
-systems, messages, persisted shapes other systems read, public request/response
-fields, configuration a user sets, compatibility promises. Exact names, because
-the name is the contract.]
-
-## Edge Cases and Failure Behavior
+### Edge Cases and Failure Behavior
 
 [Malformed input, empty states, concurrency, partial failure, resource limits —
 what the observer sees in each. Whatever is missing here will be missing from
-the code. Promote the important ones to failure-side success scenarios.]
+the code.]
 
-## Resolved Questions & Assumptions
+### Constraints
 
-[Record consequential questions only after the user answers them. An Approved
-design has no unanswered questions; an unanswered consequential question keeps
-the design Draft/Blocked and prevents planning.]
+- [Compatibility, dependency, platform, performance, security, and delivery
+  limits — exact values.]
+
+## Drawbacks
+
+[Why we might not do this, or what it costs: complexity added, load, operational
+burden, migration, lock-in. Short and honest.]
+
+## Rationale and alternatives
+
+### Chosen: [Approach]
+
+[Why this is the smallest correct approach, and what prior art or precedent in
+the codebase informed it.]
+
+### Rejected: [Alternative]
+
+[The decisive reason. Keep it short but keep it.]
+
+[The impact of not doing this at all, in one or two lines.]
+
+## Questions and assumptions
+
+[An Approved design has no open consequential question; one left open keeps the
+design Draft and blocks planning.]
+
+### Resolved
 
 - **Question:** [What needed deciding?] **Answer:** [Decision.] **Source:**
   [User and date.]
+
+### Assumptions
+
 - **Assumption:** [Bounded non-material assumption.] **Evidence:**
   [Why it is safe to decide.] **Impact if false:** [What changes or blocks.]
+
+### Deferred to the plan
+
+- [Choice this design deliberately leaves open] — [constraint, or "none"]
 
 ## Delivery Shape
 
@@ -113,8 +124,7 @@ repository.]
 - **Order:** [sequence and reason]
 - **Cross-repository scenarios:** [SC IDs observable only after … have shipped]
 
-## Deferred to the plan
+## Future possibilities
 
-[Choices this design deliberately leaves open, each with any constraint on it.]
-
-- [Deferred choice] — [constraint, or "none"]
+[Natural extensions this design leaves room for, one line each. Noting them here
+is not a commitment and not a reason to widen scope now. Omit if none.]

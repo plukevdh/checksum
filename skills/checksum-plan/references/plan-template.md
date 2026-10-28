@@ -11,7 +11,7 @@
 
 ## Global Constraints
 
-- [Copied verbatim from the design. Every task implicitly includes these.]
+- [The design's Constraints, copied verbatim. Every task implicitly includes these.]
 
 ## Implementation Context
 

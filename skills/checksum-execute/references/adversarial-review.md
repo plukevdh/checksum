@@ -84,7 +84,7 @@ prompt, not just its name or this document's path.
 3. Match interfaces to the plan's later tasks/callers.
 4. Check global constraints across the full diff.
 5. Check the design's `External Contracts` are honored exactly and nothing under
-   `Scope: Out` was built. Behavior the design does not describe, even if better,
+   `Non-goals` was built. Behavior the design does not describe, even if better,
    is a blocker: it returns to design for re-approval, not to the reviewer's
    judgment.
 

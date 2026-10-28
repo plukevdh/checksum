@@ -13,13 +13,11 @@ changes can argue against the original reasoning instead of rediscovering it.
   expected output; "no placeholders" as a plan failure class.
 - Brainstorming's design reader: a design is "a plain document a talented builder
   in the domain could plan from", with an explicit "what's left to the builder"
-  section. Checksum's design is written for the user and stays behavior-level:
-  goal, scope, architecture, external contracts, edge cases, success scenarios in
-  given/when/then form, and a `Deferred to the plan` section. File paths,
-  signatures, test names, and commands belong to the plan (`Implementation
-  Context`, `Decisions`, `Criterion Map`). Design criteria carry stable SC IDs so
-  plan checks, the finish matrix, and adversarial review trace to them without the
-  design naming any command.
+  section. Checksum's design stays behavior-level: file paths, signatures, test
+  names, and commands belong to the plan (`Implementation Context`, `Decisions`,
+  `Criterion Map`), and the design keeps a `Deferred to the plan` list. Design
+  scenarios carry stable SC IDs so plan checks, the finish matrix, and adversarial
+  review trace to them without the design naming any command.
 - Verification-before-completion: no claims without fresh evidence; the gate
   function (identify → run → read → then claim).
 - Finish as a menu where integration is the human's decision; discard only on an
@@ -103,6 +101,34 @@ changes can argue against the original reasoning instead of rediscovering it.
   standard dropped.
 - Artifact files for every activated change — checksum scales the artifact with
   task weight, not the ceremony.
+
+## From the [Rust RFC template](https://github.com/rust-lang/rfcs/blob/master/0000-template.md)
+
+**Adopted:**
+- The design document's shape. A checksum design is a proposal circulated for
+  review, and the RFC skeleton solves the two-reader problem a single document
+  has: Summary and Motivation, then a **guide-level explanation** (the change as
+  if shipped, for anyone affected, no mechanisms) that a non-engineer can stop
+  after, then a **reference-level explanation** (architecture, external
+  contracts, edge cases, constraints) that the plan is written from. Drawbacks,
+  Rationale and alternatives, and Unresolved questions carry over as sections;
+  Prior art folds into Rationale; Future possibilities stays optional.
+- The metadata header as the RFC's leading bullet block: `Date`, `Status`,
+  `Slug`, which the router and lifecycle already key on.
+
+**Adapted:**
+- Success scenarios (given/when/then with SC IDs) live inside the guide-level
+  explanation as its concrete examples, which the RFC template asks for but does
+  not name. Non-goals sit under Motivation. The diagnosis contract for defects
+  sits under Motivation as the problem statement. `Delivery Shape` is a checksum
+  addition for multi-repository features.
+
+**Rejected:**
+- An ADR layer for the engineering decisions. ADRs record single durable
+  decisions; checksum's plan carries the implementation decisions as working
+  context for task division and execution and is distilled into the PR record
+  at finish. The design's Rationale section already holds the decisions a
+  future engineer would ask "why" about.
 
 ## From [testdouble/han](https://github.com/testdouble/han)
 
