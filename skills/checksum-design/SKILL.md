@@ -1,24 +1,25 @@
 ---
 name: checksum-design
-description: Write or revise a checksum design. Use when the checksum router selects the design phase - the design is absent, incomplete, or stale. Produces an RFC-shaped proposal for review and approval - what will be built, why, and how done is observed.
+description: Write or revise a checksum design. Use when the checksum router selects the design phase - the design is absent, incomplete, or stale. Researches the codebase and the author's inputs into a semi-technical working design the author approves and the plan is written from.
 ---
 
 # Checksum: Design
 
-The design is an **RFC**: a proposal circulated for review before anything is
-built. It serves two readers in one document. The top half (Summary, Motivation,
-Guide-level explanation) lets anyone affected understand what is being built and
-why, and stop there. The bottom half (Reference-level explanation, Drawbacks,
-Rationale) gives engineers the architecture, contracts, edge cases, and
-justification the plan is written from. Approving it means "build that thing."
+The design is the **author's working paper**. Its reader is the person running
+checksum, and it has two jobs: give them researched, verified ground to shape the
+documents they write for others (an RFC, a one-pager, a proposal), and give the
+plan phase the architecture, contracts, scenarios, and decisions it is written
+from. It is semi-technical: behavior, components by role, contracts between
+systems, edge cases, approaches with reasons. Approving it means "build that
+thing."
 
 It must stay true if the implementer makes different engineering choices. Files,
 line numbers, internal names and signatures, schedules, tooling steps, and exact
 commands belong to the plan, whose reader is the implementer.
 
-This split is the workflow's knowledge, not the reader's. The design never
-describes its own role, altitude, or relationship to the plan; it reads as a
-proposal, not as a document about being one.
+The design is not the reader-facing document and does not try to be. It never
+describes its own role or relationship to other documents; it states findings
+and decisions.
 
 Consume relevant effective values, sources, and binding general/design prose under
 the [shared preference contract](../checksum/references/preferences.md#resolve-once-consume-everywhere),
@@ -33,11 +34,13 @@ Require a slug and completed router entry gates. Otherwise run the router first.
   does and allows; only the findings' expression changes level. Behavior, existing
   commitments, and constraints you learn go in the design; the paths, structures,
   and interfaces you learned them from go in the plan.
-- When a prior design document already exists for this change (a discovery doc,
-  an RFC, a one-pager), `design.md` is still the design: it distills that prior
-  work into the template, links it once as a source, and carries its decisions
-  forward. Never treat the prior document as the design and `design.md` as its
-  implementation annex.
+- Human-written documents for this change (an RFC, a one-pager, discovery notes,
+  an issue) are **inputs**, listed in the header. Read them first. The design
+  carries their decisions forward, verifies their claims against the code, and
+  records under `Current State` what they got wrong or did not know, marked as
+  corrections, so the author can fix the source document. Never copy their prose
+  wholesale, and never treat `design.md` as their implementation annex: it is a
+  complete design on its own.
 - Bugs require the [diagnosis contract](../checksum-debug/references/diagnosis.md)
   unless causal evidence already confirms the cause. Require observed/expected
   behavior, reproduction or exact blocker, causal evidence, and regression condition.
@@ -72,11 +75,8 @@ user paths from the repository root. If an override is unreadable, stop and ask 
 a corrected path or explicit permission to use the built-in. Never silently fall back.
 All templates must retain:
 
-- **The metadata header** (`Date`, `Status`, `Slug`): the router and lifecycle
-  key on `**Status:**` there.
-- **Guide-level before reference-level.** The guide-level explanation describes
-  the change as if shipped, to someone who will use or be affected by it, with no
-  mechanisms or component names. Reference-level holds the technical design.
+- **The metadata header** (`Date`, `Status`, `Slug`, `Inputs`): the router and
+  lifecycle key on `**Status:**` there.
 - **Success scenarios with stable IDs** (`SC1`, `SC2`, …): given/when/then in the
   user's terms, including failure-side scenarios. A reader should picture each
   one. Downstream phases cite the ID; the design never names the test, command,
@@ -86,16 +86,14 @@ All templates must retain:
   right here because the name is the contract.
 - **Edge cases/failure behavior:** enumerate malformed input, empty states,
   concurrency, partial failures, and other applicable cases.
-- **Non-goals**, explicit, with a word on why.
-- **Rationale and alternatives**, including the chosen approach's reason and each
-  rejected alternative's decisive reason.
+- **Explicit out-of-scope boundaries**, with a word on why.
+- **Approaches considered**, including the chosen approach's reason and cost and
+  each rejected alternative's decisive reason.
 - **Deferred to the plan:** choices the design leaves open, with constraints.
 
-Keep it tight. Each section says what it must and stops; the Motivation and
-Reference-level sections may run long when the subject demands it, nothing else
-should. Prefer one concrete example over a paragraph of description. Omit
-`Drawbacks`, `Future possibilities`, and `Delivery Shape` content only when there
-is truly nothing to say, and then omit the heading rather than write "none".
+Keep it tight. Each section says what it must and stops. Prefer one concrete
+example over a paragraph of description. When an optional section (`Diagnosis`,
+`Delivery Shape`) has nothing to say, omit the heading rather than write "none".
 
 Exploration fills your context with paths, identifiers, and code structure. None of
 it goes in the design, not as sections and not as an appendix. To keep it, start a
@@ -116,11 +114,6 @@ while delivering the same observable behavior, delete it. File paths, line numbe
 internal table and column lists, internal signatures, cron schedules, tooling
 steps, test names, and `Run:` commands fail the test; contracts between systems,
 exact constraint values, and observable behavior pass it.
-
-Then check the guide-level explanation alone: a reader who stops there must know
-what is being built and what changes for them, with no mechanism leaked up from
-the reference-level section and no scenario that needs the reference-level
-section to be understood.
 
 Then remove process commentary: any sentence about what this document is, which
 phase reads it, what belongs elsewhere, or how the workflow proceeds. The template

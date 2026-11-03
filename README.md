@@ -13,14 +13,16 @@ with your preferences.
 - **Design is where quality is won.** Behavior, boundaries, public commitments, and
   edge cases get decided before code exists. Evidence shows this beats letting
   architecture emerge from incremental implementation — or from incremental tests.
-- **The design is an RFC; the plan is the engineering record.** The design is a
-  proposal for review, shaped on the Rust RFC: summary and motivation, a
-  guide-level explanation anyone affected can stop after, then the
-  reference-level architecture, contracts, edge cases, drawbacks, and rationale
-  that engineers plan from. The plan is written for the agents that build,
-  execute, and verify: files, interfaces, implementation decisions, and the exact
-  checks that prove each design scenario. Code-level detail never appears in the
-  design, so approving it means approving the outcome, not an implementation guess.
+- **The design is the author's working paper; the plan is the engineering record.**
+  Reader-facing documents (an RFC, a one-pager) are written by humans and fed in
+  as inputs. The design researches them against the code and records what was
+  verified, corrected, decided, and rejected: behavior, components by role,
+  contracts between systems, success scenarios, edge cases. It gives the author
+  ground to shape the public document and gives the plan what it is written from.
+  The plan is written for the agents that build, execute, and verify: files,
+  interfaces, implementation decisions, and the exact checks that prove each
+  design scenario. Code-level detail never appears in the design, so approving it
+  means approving the outcome, not an implementation guess.
 - **Tests as spec, not ritual.** Acceptance checks are written into the plan from
   the design's scenarios, before implementation, and become real tests during
   execution.
@@ -154,7 +156,7 @@ implementation.
 
 | Phase | Output (full weight) | Gate |
 |---|---|---|
-| design | `docs/checksum/YYYY-MM-DD-<slug>/design.md` — RFC: motivation, guide-level explanation with success scenarios, reference-level architecture and contracts, rationale | you approve the design |
+| design | `docs/checksum/YYYY-MM-DD-<slug>/design.md` — working design: goal, success scenarios, verified current state, approaches, architecture, external contracts, edge cases | you approve the design |
 | plan | `.../plan.md` — implementation context, decisions, criterion map, tasks with exact acceptance checks | you approve the plan |
 | execute | implementation task by task, evidence per task, adversarial review per delivery unit | agent stops on blockers |
 | finish | loud completeness scan + fresh verification + condensed record + cleanup | **you review locally before any commit/push/PR/worktree cleanup** |

@@ -105,29 +105,26 @@ changes can argue against the original reasoning instead of rediscovering it.
 ## From the [Rust RFC template](https://github.com/rust-lang/rfcs/blob/master/0000-template.md)
 
 **Adopted:**
-- The design document's shape. A checksum design is a proposal circulated for
-  review, and the RFC skeleton solves the two-reader problem a single document
-  has: Summary and Motivation, then a **guide-level explanation** (the change as
-  if shipped, for anyone affected, no mechanisms) that a non-engineer can stop
-  after, then a **reference-level explanation** (architecture, external
-  contracts, edge cases, constraints) that the plan is written from. Drawbacks,
-  Rationale and alternatives, and Unresolved questions carry over as sections;
-  Prior art folds into Rationale; Future possibilities stays optional.
-- The metadata header as the RFC's leading bullet block: `Date`, `Status`,
-  `Slug`, which the router and lifecycle already key on.
-
-**Adapted:**
-- Success scenarios (given/when/then with SC IDs) live inside the guide-level
-  explanation as its concrete examples, which the RFC template asks for but does
-  not name. Non-goals sit under Motivation. The diagnosis contract for defects
-  sits under Motivation as the problem statement. `Delivery Shape` is a checksum
-  addition for multi-repository features.
+- The metadata header as a leading bullet block (`Date`, `Status`, `Slug`,
+  `Inputs`), which the router and lifecycle key on.
+- Alternatives recorded with their decisive rejection reason, and the chosen
+  approach recorded with its cost as well as its reason (the RFC's Drawbacks,
+  folded into the chosen approach rather than kept as a section).
+- Scenarios as the concrete examples that define a change, with stable IDs.
 
 **Rejected:**
+- The RFC as the design's shape. An RFC serves two readers in one document
+  (guide-level for anyone affected, reference-level for engineers). Checksum's
+  design serves one: its author. The reader-facing document is written by a
+  human, before or alongside, and enters the design as an input. The design
+  researches that input against the code, records corrections for the author to
+  carry back, and holds the semi-technical ground the plan is written from. One
+  reader keeps the design tight; a dual-reader design grew verbose trying to be
+  both.
 - An ADR layer for the engineering decisions. ADRs record single durable
   decisions; checksum's plan carries the implementation decisions as working
   context for task division and execution and is distilled into the PR record
-  at finish. The design's Rationale section already holds the decisions a
+  at finish. The design's Approaches section already holds the decisions a
   future engineer would ask "why" about.
 
 ## From [testdouble/han](https://github.com/testdouble/han)

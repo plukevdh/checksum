@@ -34,7 +34,7 @@ rules require code-level accuracy.
 
 ## Rewrite rules
 
-- **Preserve every decision.** Summary, motivation, non-goals, constraints, chosen and rejected
+- **Preserve every decision.** Goal, scope, constraints, chosen and rejected
   approaches, answered questions, assumptions, diagnosis, and recorded sources
   carry over with their meaning intact. Reword to fit the current template; do
   not change what was decided.
