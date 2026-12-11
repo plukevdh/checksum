@@ -123,14 +123,15 @@ changeset, not future work.
 | Status | Meaning | Who sets it |
 |---|---|---|
 | Draft | Written, not yet approved by the user | design/plan phase |
-| Approved | User said yes to this exact content (including task delivery flags) | design/plan phase, only after an explicit yes |
+| Approved | User said yes to this exact content (including task delivery flags), or, for a plan only, `plan.approval: auto` applied with its source recorded | design/plan phase, only after an explicit yes or qualifying auto plan approval |
 | Active | Execution has started against this plan | execute phase, before the first edit |
 | Complete | All tasks done and verified fresh at plan finalize | finish phase, only after verification passes |
 
 Complete closes execution, not pending local cleanup. Finish ships the condensed
 record, then applies its [cleanup policy](../../checksum-finish/SKILL.md#cleanup-policy-both-scopes);
 do not independently infer timing from plan status. Stacked task publication never
-deletes unfinished shared plans. Never mark Approved for the user; conditional
+deletes unfinished shared plans. Never mark Approved for the user except a plan
+under plan's `plan.approval: auto` rules; conditional
 approval requires the change and a new approval.
 
 ## Staleness

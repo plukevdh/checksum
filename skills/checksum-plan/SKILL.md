@@ -78,7 +78,7 @@ constraints (consumed interface, shared edit), and `deliver`:
 |---|---|
 | `plan` (default) | Together at finish |
 | `commit` | Task-scoped commit after task-finalize local-review approval |
-| `pr` | Stacked branch/PR per task, each push requiring a per-delivery user go. Only independently reviewable tasks qualify. State this at plan approval. |
+| `pr` | Stacked branch/PR per task, each push requiring a per-delivery user go. Only independently reviewable tasks qualify. State this at plan approval or in the auto-approval summary. |
 
 Pin contracts, not implementation bodies: names, signatures, types, responsibilities,
 failure behavior, and commands/expected output. Code blocks are only for exact
@@ -101,8 +101,18 @@ Check against the design and correct:
 5. Dependency cycles, missing targets, fabricated serialization, or `pr` tasks that
    cannot be reviewed independently.
 
-Set `**Status:** Draft`, show the path, request review, and **stop**.
-Only an explicit yes permits `**Status:** Approved` and return to the router.
+Then apply `effective["plan.approval"]`:
+
+- `required`: set `**Status:** Draft`, show the path, request review, and
+  **stop**. Only an explicit yes permits `**Status:** Approved` and return to the router.
+- `auto` (default): set `**Status:** Approved`, recording
+  `**Approved by:** plan.approval: auto (<preference source>)`. Show the path and a short task summary, then return to the
+  router; the user can still interrupt or ask for revisions. The summary states each
+  task's `deliver` value; `commit`/`pr` tasks proceed under the approved design, and
+  their per-delivery gates still apply. Fall back to `required` if self-review
+  leaves any gap unresolved, the plan carries active containment, residual risk, or
+  a reproduction exception, or the plan departs from the approved design in any
+  way. Name the reason when falling back.
 Never commit design/plan artifacts without explicit user request (router lifecycle).
 
 ## Chat plans (light weight)
@@ -110,5 +120,7 @@ Never commit design/plan artifacts without explicit user request (router lifecyc
 For router-classified light work, use a proportionate chat task list: files,
 relevant interfaces, acceptance checks derived before implementation from
 design/root cause, and completion condition. One explicit yes approves it.
+Light work keeps this single stop at every `plan.approval` value: the chat plan
+is presented together with the design, so that yes is the design gate.
 Execute tracks tasks in the host tracker when available. If scope grows, report
 it and obtain approval before upgrading to full with artifacts.

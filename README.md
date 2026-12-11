@@ -145,7 +145,7 @@ implementation.
 | Phase | Output (full weight) | Gate |
 |---|---|---|
 | design | `docs/checksum/YYYY-MM-DD-<slug>/design.md` | you approve the design |
-| plan | `.../plan.md` — tasks with spec-derived acceptance checks | you approve the plan |
+| plan | `.../plan.md` — tasks with spec-derived acceptance checks | auto-approved after self-review by default; set `plan.approval: required` to review it |
 | execute | implementation task by task, evidence per task, adversarial review per delivery unit | agent stops on blockers |
 | finish | loud completeness scan + fresh verification + condensed record + cleanup | **you review locally before any commit/push/PR/worktree cleanup** |
 
@@ -224,6 +224,7 @@ contract; new examples use only `clean`.
 ---
 execute.testing: spec-anchored
 execute.goals: offer
+plan.approval: required
 finish.cleanup: on-publish
 finish.worktrees: clean
 finish.artifacts: clean
@@ -253,6 +254,7 @@ defaults and resolution contract live in
 | `debug.hypothesis-limit` | positive integer | `3` | Disproved or inconclusive hypotheses on one failure before stopping to ask for direction. |
 | `design.template` | path | built-in design template | Replace the design template. |
 | `plan.template` | path | built-in plan overview template | Replace the plan overview template. |
+| `plan.approval` | `auto` / `required` | `auto` | Mark a plan Approved after self-review and continue to execute, or stop for explicit plan approval. Task commit/PR delivery still proceeds under `auto`, with its per-delivery gates. `auto` falls back to `required` when self-review leaves gaps, the plan carries containment, residual-risk, or reproduction-exception records, or it departs from the approved design. Design approval is never skipped. |
 | `execute.testing` | `spec-anchored` / `strict-tdd` / `lean` | `spec-anchored` | Select the testing policy; fresh verification remains required. |
 | `execute.goals` | `offer` / `auto` / `never` | `offer` | Offer, set, or avoid a `/goal` completion condition on hosts that support goals. |
 | `execute.delegation` | `auto` / `inline` / `subagent-per-task` | `auto` | Use native dispatch capability when available, or explicitly select inline or per-task subagent execution. |

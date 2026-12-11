@@ -26,7 +26,9 @@ contract, not an executable loader. Task metadata is not configuration.
 
 `<artifacts dir>` means `effective["general.artifacts-dir"]`. Preferences never
 authorize implementation, delivery, deletion, artifact commits, or weaker defect
-evidence. Those gates remain mandatory.
+evidence. Those gates remain mandatory. The one narrowing is `plan.approval: auto`:
+it lets a plan that passes self-review become Approved without a separate stop,
+under the explicitly approved design. The design gate still authorizes implementation.
 
 ## Recognized settings
 
@@ -40,6 +42,7 @@ evidence. Those gates remain mandatory.
 | `debug.hypothesis-limit` | positive integer | `3` |
 | `design.template` | path | `checksum-design/references/design-template.md` |
 | `plan.template` | path | `checksum-plan/references/plan-template.md` |
+| `plan.approval` | `auto` / `required` | `auto` |
 | `execute.testing` | `spec-anchored` / `strict-tdd` / `lean` | `spec-anchored` |
 | `execute.goals` | `offer` / `auto` / `never` | `offer` |
 | `execute.delegation` | `auto` / `inline` / `subagent-per-task` | `auto` |

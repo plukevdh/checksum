@@ -52,7 +52,7 @@ State the classification; the user can override it:
 |---|---|
 | Spike | Feasibility answer, not kept code. Propose question/probe, get approval, investigate, recommend. Label built code throwaway; no artifacts. |
 | Light | Bounded change to an existing flow. Present design (approach/files; diagnosis and regression for defects) and chat plan (tasks/acceptance checks). Stop for approval, then execute/finish normally without artifact files. |
-| Full | New capabilities/components/interfaces, persistence, security, concurrency, or external effects. All phases with written artifacts and normal approval gates. |
+| Full | New capabilities/components/interfaces, persistence, security, concurrency, or external effects. All phases with written artifacts and normal approval gates (the plan stop is skipped unless `plan.approval: required`). |
 
 Use plan's shaping rules for chat plans too. When uncertain, recommend a weight
 with its tradeoff and ask. Growing complexity requires a pause and user decision;
